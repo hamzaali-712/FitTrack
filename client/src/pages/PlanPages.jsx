@@ -186,6 +186,16 @@ export function PlansPage() {
   );
 }
 
+async function loadExerciseCatalog(signal) {
+  const all = [];
+  for (let page = 1; page <= 20; page += 1) {
+    const response = await apiRequest(`/exercises?limit=50&page=${page}`, { signal });
+    all.push(...response.data);
+    if (!response.meta.hasNextPage) break;
+  }
+  return all;
+}
+
 export function PlanDetailPage() {
   const { planId } = useParams();
   const [searchParams] = useSearchParams();
@@ -195,18 +205,31 @@ export function PlanDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [pickerDayId, setPickerDayId] = useState(null);
+  const [exerciseQuery, setExerciseQuery] = useState("");
+  const [exerciseGroup, setExerciseGroup] = useState("all");
+  const [conflict, setConflict] = useState(null);
   const navigate = useNavigate();
+
+  const groups = [...new Set(catalog.map((entry) => entry.primaryMuscleGroup))].sort();
+  const search = exerciseQuery.trim().toLocaleLowerCase();
+  const matches = catalog.filter((entry) => (
+    (exerciseGroup === "all" || entry.primaryMuscleGroup === exerciseGroup) &&
+    (!search || [entry.name, entry.primaryMuscleGroup, entry.equipment, entry.difficulty]
+      .some((field) => String(field ?? "").toLocaleLowerCase().includes(search)))
+  ));
 
   useEffect(() => {
     const controller = new AbortController();
     Promise.all([
       apiRequest(`/plans/${planId}`, { signal: controller.signal }),
-      apiRequest("/exercises?limit=50", { signal: controller.signal }),
+      loadExerciseCatalog(controller.signal),
     ])
       .then(([planResult, catalogResult]) => {
-        setCatalog(catalogResult.data);
+        setCatalog(catalogResult);
         if (requestedExerciseId) {
-          const exercise = catalogResult.data.find((item) => item.id === requestedExerciseId);
+          const exercise = catalogResult.find((item) => item.id === requestedExerciseId);
           if (exercise) {
             const next = {
               ...planResult,
@@ -230,7 +253,7 @@ export function PlanDetailPage() {
               ),
             };
             setPlan(next);
-            setError("Exercise added locally. Save the plan to confirm it on the server.");
+            setNotice("Exercise added locally. Save the plan to confirm it on the server.");
           } else {
             setPlan(planResult);
           }
@@ -256,30 +279,42 @@ export function PlanDetailPage() {
     }));
   }
 
-  function addExercise(dayId) {
-    if (!catalog.length) return;
-    const exercise = catalog[0];
+  function addExercise(dayId, exercise) {
+    setPlan((current) => ({
+      ...current,
+      days: current.days.map((day) => {
+        if (day.id !== dayId || day.exercises.length >= 20 ||
+            day.exercises.some((entry) => entry.exerciseId === exercise.id)) return day;
+        return {
+          ...day,
+          exercises: [...day.exercises, {
+            exerciseId: exercise.id,
+            position: day.exercises.length,
+            targetSets: 3,
+            targetReps: exercise.trackingType === "duration" ? null : 10,
+            targetDurationSec: exercise.trackingType === "duration" ? 60 : null,
+            targetWeightKg: exercise.trackingType === "reps_weight" ? 0 : null,
+          }],
+        };
+      }),
+    }));
+    setNotice(`${exercise.name} added locally. Save your plan to keep the change.`);
+  }
+
+  function moveExercise(dayId, position, offset) {
     setPlan((current) => ({
       ...current,
       days: current.days.map((day) => {
         if (day.id !== dayId) return day;
-        const position = day.exercises.length;
-        return {
-          ...day,
-          exercises: [
-            ...day.exercises,
-            {
-              exerciseId: exercise.id,
-              position,
-              targetSets: 3,
-              targetReps: exercise.trackingType === "duration" ? null : 10,
-              targetDurationSec: exercise.trackingType === "duration" ? 60 : null,
-              targetWeightKg: exercise.trackingType === "reps_weight" ? 0 : null,
-            },
-          ],
-        };
+        const entries = [...day.exercises].sort((a, b) => a.position - b.position);
+        const index = entries.findIndex((item) => item.position === position);
+        const next = index + offset;
+        if (index < 0 || next < 0 || next >= entries.length) return day;
+        [entries[index], entries[next]] = [entries[next], entries[index]];
+        return { ...day, exercises: entries.map((item, i) => ({ ...item, position: i })) };
       }),
     }));
+    setNotice("Exercise order changed locally. Save the plan to keep the change.");
   }
 
   function removeExercise(dayId, position) {
@@ -313,8 +348,20 @@ export function PlanDetailPage() {
         csrfToken,
       });
       setPlan(result);
+      setConflict(null);
+      setNotice("Plan saved successfully.");
     } catch (requestError) {
-      setError(requestError.message || "We could not save this plan.");
+      if (requestError.code === "VERSION_CONFLICT") {
+        try {
+          const latest = await apiRequest(`/plans/${planId}`);
+          setConflict({ latest });
+          setError("This plan was updated elsewhere. Choose how to reconcile your unsaved edits.");
+        } catch (reloadError) {
+          setError(reloadError.message || "The plan changed. Your edits are still here; refresh to compare versions.");
+        }
+      } else {
+        setError(requestError.message || "We could not save this plan.");
+      }
     } finally {
       setSaving(false);
     }
@@ -363,10 +410,38 @@ export function PlanDetailPage() {
         <Link className="text-link exercise-back-link" to="/plans">← Back to plans</Link>
         {loading ? (
           <p aria-live="polite" className="account-status">Loading plan…</p>
-        ) : error ? (
-          <p className="account-error" role="alert">{error}</p>
         ) : plan ? (
           <>
+            {error ? <p className="account-error" role="alert">{error}</p> : null}
+            {notice ? <p className="account-status" role="status">{notice}</p> : null}
+            {conflict ? (
+              <section className="plan-version-conflict" aria-labelledby="plan-conflict-heading">
+                <h2 id="plan-conflict-heading">Review changes from another tab</h2>
+                <p>
+                  Your editor is on version {plan.version}; the server has version {conflict.latest.version}.
+                  Loading the latest plan discards your local edits. Keeping your edits will replace
+                  newer remote changes when you next save.
+                </p>
+                <div className="plan-conflict-comparison">
+                  <p><strong>Latest saved:</strong> {conflict.latest.name} · {conflict.latest.days.reduce((sum, day) => sum + day.exercises.length, 0)} exercises</p>
+                  <p><strong>Your draft:</strong> {plan.name} · {plan.days.reduce((sum, day) => sum + day.exercises.length, 0)} exercises</p>
+                </div>
+                <div className="plan-actions">
+                  <button type="button" className="button button-secondary" onClick={() => {
+                    setPlan(conflict.latest);
+                    setConflict(null);
+                    setError("");
+                    setNotice("Latest server plan loaded.");
+                  }}>Discard my draft and load latest</button>
+                  <button type="button" className="button button-primary" onClick={() => {
+                    setPlan((current) => ({ ...current, version: conflict.latest.version }));
+                    setConflict(null);
+                    setError("");
+                    setNotice("Your draft is retained against the latest version. Review it before saving.");
+                  }}>Keep my draft for review</button>
+                </div>
+              </section>
+            ) : null}
             <div className="plan-detail-heading">
               <label htmlFor="plan-detail-name">
                 Plan name
@@ -408,8 +483,18 @@ export function PlanDetailPage() {
                         value={day.label}
                       />
                     </label>
-                    <button className="button button-secondary" onClick={() => addExercise(day.id)} type="button">
-                      Add exercise
+                    <button
+                      aria-expanded={pickerDayId === day.id}
+                      aria-controls={`exercise-picker-${day.id}`}
+                      className="button button-secondary"
+                      onClick={() => {
+                        setPickerDayId((current) => current === day.id ? null : day.id);
+                        setExerciseQuery("");
+                        setExerciseGroup("all");
+                      }}
+                      type="button"
+                    >
+                      {pickerDayId === day.id ? "Close exercise picker" : "Choose exercises"}
                     </button>
                     <button
                       className="button button-primary"
@@ -420,6 +505,57 @@ export function PlanDetailPage() {
                       Start workout
                     </button>
                   </div>
+                  {pickerDayId === day.id ? (
+                    <section
+                      aria-label={`Choose exercises for ${day.label}`}
+                      className="plan-exercise-picker"
+                      id={`exercise-picker-${day.id}`}
+                    >
+                      <div className="plan-picker-filters">
+                        <label>
+                          Search exercises
+                          <input
+                            autoComplete="off"
+                            onChange={(event) => setExerciseQuery(event.target.value)}
+                            placeholder="e.g. chest press, squat, dumbbell"
+                            type="search"
+                            value={exerciseQuery}
+                          />
+                        </label>
+                        <label>
+                          Muscle group
+                          <select onChange={(event) => setExerciseGroup(event.target.value)} value={exerciseGroup}>
+                            <option value="all">All muscle groups</option>
+                            {groups.map((group) => <option key={group} value={group}>{group.replaceAll("_", " ")}</option>)}
+                          </select>
+                        </label>
+                      </div>
+                      <p className="plan-picker-count" aria-live="polite">
+                        {matches.length} matching exercise{matches.length === 1 ? "" : "s"}.
+                        Up to 20 exercises per workout day.
+                      </p>
+                      <div className="plan-picker-results">
+                        {matches.map((exercise) => {
+                          const alreadyAdded = day.exercises.some((entry) => entry.exerciseId === exercise.id);
+                          return (
+                            <div className="plan-picker-result" key={exercise.id}>
+                              <div>
+                                <strong>{exercise.name}</strong>
+                                <span>{exercise.primaryMuscleGroup.replaceAll("_", " ")} · {exercise.equipment.replaceAll("_", " ")}</span>
+                              </div>
+                              <button
+                                className="button button-secondary"
+                                disabled={alreadyAdded || day.exercises.length >= 20}
+                                onClick={() => addExercise(day.id, exercise)}
+                                type="button"
+                              >{alreadyAdded ? "Added" : "Add"}</button>
+                            </div>
+                          );
+                        })}
+                        {!matches.length ? <p>No matching exercises. Try another muscle group or search.</p> : null}
+                      </div>
+                    </section>
+                  ) : null}
                   {day.exercises.length ? (
                     <div className="plan-exercise-list">
                       {day.exercises.map((entry) => {
@@ -429,6 +565,22 @@ export function PlanDetailPage() {
                             <div>
                               <strong>{exercise?.name ?? "Catalog exercise"}</strong>
                               <span>{exercise?.trackingType.replaceAll("_", " ") ?? "Loading tracking type"}</span>
+                              <div className="plan-reorder-controls" aria-label={`Reorder ${exercise?.name ?? "exercise"}`}>
+                                <button
+                                  aria-label={`Move ${exercise?.name ?? "exercise"} up`}
+                                  className="button button-secondary"
+                                  disabled={saving || entry.position === 0}
+                                  onClick={() => moveExercise(day.id, entry.position, -1)}
+                                  type="button"
+                                >↑ Up</button>
+                                <button
+                                  aria-label={`Move ${exercise?.name ?? "exercise"} down`}
+                                  className="button button-secondary"
+                                  disabled={saving || entry.position === day.exercises.length - 1}
+                                  onClick={() => moveExercise(day.id, entry.position, 1)}
+                                  type="button"
+                                >↓ Down</button>
+                              </div>
                             </div>
                             <label>
                               Sets
@@ -535,7 +687,7 @@ export function PlanDetailPage() {
               ))}
             </div>
           </>
-        ) : null}
+        ) : <p className="account-error" role="alert">{error || "The requested plan is unavailable."}</p>}
       </section>
     </main>
   );
