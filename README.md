@@ -2,6 +2,12 @@
 
 FitTrack is a personal workout-tracking web application built with React, Vite, Tailwind CSS, React Router, Node.js, Express, MongoDB, and Mongoose.
 
+## Live Deployment
+
+- **Frontend (Vercel SPA):** https://fittrack-xi-black.vercel.app
+- **Backend API (Render):** https://fittrack-api-608p.onrender.com
+- **Health / Readiness (same-origin via Vercel):** `https://fittrack-xi-black.vercel.app/api/v1/health` · `https://fittrack-xi-black.vercel.app/api/v1/ready`
+
 The project specifications are in [FitTrack-Professional-Docs/docs](./FitTrack-Professional-Docs/docs). They are the planning baseline; implementation and verification status is recorded here as work is completed.
 
 ## Requirements
@@ -18,14 +24,12 @@ The project specifications are in [FitTrack-Professional-Docs/docs](./FitTrack-P
    ```powershell
    npm install
    ```
-
 3. Start the API and client in separate terminals:
 
    ```powershell
    npm run dev:server
    npm run dev:client
    ```
-
 4. Open the Vite URL printed in the client terminal. The client proxies `/api/v1` to the Express API.
 
 After configuring a development MongoDB instance, seed the curated exercise catalog once or rerun it safely:
