@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
+  <title id="title">Pull-Up concept illustration</title>
+  <desc id="description">Figure hanging below a fixed pull-up bar with elbows bent. Unreviewed concept art.</desc>
+  <style>
+    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ground{stroke:#31515b;stroke-width:1.5}
+    .machine{stroke:#579499;stroke-width:3.5}
+    .far{stroke:#50a7ac;stroke-width:5}
+    .near{stroke:#9bd8df;stroke-width:6}
+    .body{stroke:#ede7e3;stroke-width:8}
+    .weight{stroke:#ffa62b;stroke-width:3}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+  </style>
+  <defs>
+    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
+      <stop stop-color="#25535b"/>
+      <stop offset="1" stop-color="#10252e"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#halo)"/>
+  <path class="ground" d="M20 132H220"/>
+  <path class="machine" d="M61 129V29h118v100"/>
+  <path class="far" d="M116 89l-8 24 11 10"/>
+  <path class="far" d="M114 56l-21 2V29"/>
+  <path class="body" d="M120 55v36"/>
+  <path class="near" d="M124 89l8 24-11 13"/>
+  <path class="near" d="M126 56l21 2V29"/>
+  <circle class="head" cx="120" cy="43" r="9"/>
+  <path class="weight" d="M80 29h80"/>
+</svg>

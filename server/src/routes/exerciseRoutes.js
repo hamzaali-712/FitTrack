@@ -116,6 +116,7 @@ function toExerciseSummary(exercise) {
   const animation = approvedAnimation(exercise);
   return {
     id: exercise._id.toString(),
+    slug: exercise.slug,
     name: exercise.name,
     primaryMuscleGroup: exercise.primaryMuscleGroup,
     secondaryMuscleGroups: exercise.secondaryMuscleGroups,
@@ -185,6 +186,7 @@ async function findRelevantPage({ filter, filters, page, limit }) {
     {
       $project: {
         _id: 1,
+        slug: 1,
         name: 1,
         primaryMuscleGroup: 1,
         secondaryMuscleGroups: 1,

@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Link, Route, Routes } from "react-router-dom";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
 import ProtectedRoute from "./auth/ProtectedRoute.jsx";
 import { ExerciseDetailPage, ExerciseLibraryPage } from "./pages/ExercisePages.jsx";
@@ -100,7 +100,11 @@ function ScrollToTopButton() {
     <button
       aria-label="Scroll to top"
       className="scroll-to-top"
-      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      onClick={() => {
+        document.getElementById("hero-title")?.focus({ preventScroll: true });
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" });
+      }}
       type="button"
     >
       <svg
@@ -184,7 +188,7 @@ function ThemeToggle() {
 
 const navigation = [
   ["Features", "#features"],
-  ["3D Exercises", "#demo"],
+  ["Anatomy preview", "#demo"],
   ["How It Works", "#how-it-works"],
   ["Progress", "#progress"],
 ];
@@ -281,7 +285,13 @@ function SectionHeading({
 
 function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef(null);
+  const mobileLinks = useRef(null);
   const { user } = useAuth();
+
+  useEffect(() => {
+    if (menuOpen) mobileLinks.current?.querySelector("a")?.focus();
+  }, [menuOpen]);
 
   function closeMenu() {
     setMenuOpen(false);
@@ -289,7 +299,12 @@ function SiteHeader() {
 
   return (
     <header className="site-header">
-      <nav aria-label="Main navigation" className="nav-shell">
+      <nav aria-label="Main navigation" className="nav-shell" onKeyDown={(event) => {
+        if (!menuOpen || event.key !== "Escape") return;
+        event.preventDefault();
+        closeMenu();
+        menuButton.current?.focus();
+      }}>
         <a
           aria-label="FitTrack home"
           className="wordmark"
@@ -307,6 +322,7 @@ function SiteHeader() {
         <div
           className={`nav-links${menuOpen ? " nav-links-open" : ""}`}
           id="primary-navigation"
+          ref={mobileLinks}
         >
           {navigation.map(([label, href]) => (
             <a href={href} key={href} onClick={closeMenu}>
@@ -342,12 +358,12 @@ function SiteHeader() {
           <button
             aria-controls="primary-navigation"
             aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
             className="menu-toggle"
             onClick={() => setMenuOpen((open) => !open)}
+            ref={menuButton}
             type="button"
           >
-            <span aria-hidden="true">{menuOpen ? "Close" : "Menu"}</span>
+            {menuOpen ? "Close menu" : "Menu"}
           </button>
         </div>
       </nav>
@@ -364,7 +380,7 @@ function AnatomyPair({ className = "" }) {
     <div className={`anatomy-pair ${className}`}>
       <figure className="anatomy-card anatomy-card-male">
         <img
-          alt="Stylized male anatomy illustration adapted from the Open Anatomy 3D model"
+          alt="Front-facing male silhouette with highlighted muscle regions"
           height="620"
           src="/assets/landing/anatomy-male.svg"
           width="360"
@@ -373,7 +389,7 @@ function AnatomyPair({ className = "" }) {
       </figure>
       <figure className="anatomy-card anatomy-card-female">
         <img
-          alt="Stylized female anatomy illustration adapted from the Open Anatomy 3D model"
+          alt="Front-facing female silhouette with highlighted muscle regions"
           height="620"
           src="/assets/landing/anatomy-female.svg"
           width="360"
@@ -391,7 +407,7 @@ function Hero() {
         <p className="eyebrow hero-eyebrow">
           Personal workout tracker <span>·</span> Product preview
         </p>
-        <h1 id="hero-title">
+        <h1 id="hero-title" tabIndex={-1}>
           Build Your Plan.
           <br />
           Track Every Set.
@@ -423,9 +439,7 @@ function Hero() {
           Anatomy reference · static artwork
         </div>
         <AnatomyPair />
-        <p className="visual-caption">
-          Illustrative static models — no exercise animation is shown.
-        </p>
+        <p className="visual-caption">Static anatomy illustrations</p>
       </div>
       <a aria-label="Scroll to FitTrack features" className="scroll-cue" href="#why">
         <span aria-hidden="true">↓</span>
@@ -520,38 +534,32 @@ function DemoSection() {
       data-animate
     >
       <div className="demo-art">
-        <div className="demo-frame">
+        <figure className="demo-frame">
           <div className="demo-frame-heading">
             <span>ANATOMY PREVIEW</span>
             <span className="demo-frame-state">STATIC</span>
           </div>
           <img
-            alt="Static stylized anatomy illustration; it is not an exercise animation or interactive 3D viewer"
+            alt="Front-facing silhouette showing highlighted muscle regions"
             className="demo-model"
             height="620"
             loading="lazy"
             src="/assets/landing/anatomy-male.svg"
             width="360"
           />
-          <p className="demo-fallback" role="status">
-            3D preview unavailable — exercise instructions are not part of this preview
-          </p>
-        </div>
-        <p className="demo-disclaimer">
-          Static model illustration. No exercise clip has been reviewed or
-          verified for this preview.
-        </p>
+          <figcaption className="demo-fallback">
+            Static anatomy artwork. A reviewed exercise animation is pending.{" "}
+            <a href="#anatomy-credits">Artwork credits</a>
+          </figcaption>
+        </figure>
       </div>
       <div className="demo-copy">
         <SectionHeading
-          description="Explore clear exercise instructions with a controlled 3D demonstration where reviewed animation is available. Every exercise remains readable without 3D."
-          eyebrow="Movement, made clearer"
+          description="The anatomy illustrations show a static reference pose. Exercise instructions are available in the catalog."
+          eyebrow="Exercise reference"
           id="demo-title"
-          title="See the Movement. Understand the Steps."
+          title="Preview Anatomy and Explore Exercises"
         />
-        <p className="demo-coaching-note">
-          Illustrative movement; not personalized coaching.
-        </p>
         <a className="text-link" href="#exercises">
           Explore the catalog preview <span aria-hidden="true">↗</span>
         </a>
@@ -725,12 +733,12 @@ function HowItWorks() {
 
 function OpenAnatomyCredit() {
   return (
-    <p className="anatomy-credit">
+    <p className="anatomy-credit" id="anatomy-credits" tabIndex={-1}>
       Anatomy: BodyParts3D © The Database Center for Life Science (CC BY 4.0);
       female organs: Human Reference Atlas 3D Reference Organs, HuBMAP (CC BY
       4.0); female body: MakeHuman (CC0). Modified by{" "}
       <a
-        href="https://github.com/MervinR07/open-anatomy-3d"
+        href="https://github.com/MervinR07/open-anatomy-3d/tree/c050aa7b1bc56ceed668199b01ea017341928d7b"
         rel="noreferrer"
         target="_blank"
       >
@@ -803,11 +811,11 @@ function LandingPage() {
 
   return (
     <div className="landing-page">
-      <a className="skip-link" href="#main-content">
+      <a className="skip-link" href="#main-content" tabIndex={0}>
         Skip to content
       </a>
       <SiteHeader />
-      <main id="main-content">
+      <main id="main-content" tabIndex={-1}>
         <Hero />
         <WhyFitTrack />
         <Features />
@@ -842,10 +850,28 @@ function NotFound() {
 /*  App Root                                                           */
 /* ------------------------------------------------------------------ */
 
+function RouteFocus() {
+  const { pathname } = useLocation();
+  const previousPath = useRef(pathname);
+
+  useLayoutEffect(() => {
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    const main = document.querySelector("main");
+    if (!main) return;
+    main.tabIndex = -1;
+    main.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
+        <RouteFocus />
         <Routes>
           <Route element={<LandingPage />} path="/" />
           <Route element={<LoginPage />} path="/login" />

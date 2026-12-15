@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { apiRequest } from "../auth/api.js";
 import { useAuth } from "../auth/AuthContext.jsx";
+import ExerciseArt from "../components/ExerciseArt.jsx";
 
 const muscleGroups = [
   ["chest", "Chest"],
@@ -36,33 +37,72 @@ const goalLabels = {
 const equipmentLabels = Object.fromEntries(equipmentOptions);
 const groupLabels = Object.fromEntries(muscleGroups);
 const Exercise3DViewer = lazy(() => import("../components/Exercise3DViewer.jsx"));
+const pushUpPosterUrl = "/assets/3d/push-up.v1.png";
+
+class PreviewErrorBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error) {
+    console.error("The illustrative 3D exercise preview could not be loaded.", error);
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function PushUpPoster({ status }) {
+  return (
+    <div className="exercise-3d-fallback">
+      <img
+        alt="Poster of the illustrative push-up model"
+        className="exercise-detail-image"
+        loading="lazy"
+        src={pushUpPosterUrl}
+      />
+      {status ? <p role="status">{status}</p> : null}
+    </div>
+  );
+}
 
 function PushUpPreview() {
-  const [showViewer, setShowViewer] = useState(false);
-  const posterUrl = "/assets/3d/push-up.v1.png";
+  const [preview, setPreview] = useState("poster");
+  const region = useRef(null);
+  const unavailable = useCallback(() => {
+    if (region.current?.contains(document.activeElement)) region.current.focus({ preventScroll: true });
+    setPreview("unavailable");
+  }, []);
+  const fallback = <PushUpPoster status="3D preview unavailable. Use the poster and written instructions." />;
 
   return (
     <div className="exercise-push-up-preview">
-      {showViewer ? (
-        <Suspense fallback={<p aria-live="polite" className="account-status">Loading 3D preview…</p>}>
-          <Exercise3DViewer exerciseName="Push-Up" posterUrl={posterUrl} />
-        </Suspense>
-      ) : (
-        <img
-          alt="Illustrative 3D push-up model poster; movement has not been independently reviewed."
-          className="exercise-detail-image"
-          loading="lazy"
-          src={posterUrl}
-        />
-      )}
-      {!showViewer ? (
-        <button className="button button-secondary" onClick={() => setShowViewer(true)} type="button">
-          Load 3D illustration
-        </button>
-      ) : null}
+      <div aria-label="Push-Up 3D illustration" ref={region} role="group" tabIndex={-1}>
+        {preview === "viewer" ? (
+          <PreviewErrorBoundary fallback={fallback}>
+            <Suspense fallback={<PushUpPoster status="Loading 3D preview…" />}>
+              <Exercise3DViewer exerciseName="Push-Up" onUnavailable={unavailable} />
+            </Suspense>
+          </PreviewErrorBoundary>
+        ) : preview === "unavailable" ? fallback : (
+          <>
+            <PushUpPoster />
+            <button className="button button-secondary" onClick={() => {
+              setPreview("viewer");
+              region.current?.focus({ preventScroll: true });
+            }} type="button">
+              Load 3D illustration
+            </button>
+          </>
+        )}
+      </div>
       <p className="exercise-illustration-disclaimer">
-        Illustrative only—not independently reviewed and not form guidance. Written exercise
-        instructions remain the reference.
+        This illustrative movement preview is awaiting independent review.{" "}
+        <a className="exercise-source-link" href="#exercise-instructions-title">Written instructions</a>{" · "}
+        <a className="exercise-source-link" href="/assets/3d/ATTRIBUTION.txt">Source and credits</a>
       </p>
     </div>
   );
@@ -112,13 +152,7 @@ function ApplicationHeader({ active = "" }) {
 function ExerciseCard({ exercise }) {
   return (
     <article className="exercise-card">
-      <div aria-hidden="true" className="exercise-card-art">
-        {exercise.imageUrl ? (
-          <img alt="" loading="lazy" src={exercise.imageUrl} />
-        ) : (
-          <span className="exercise-placeholder">FT</span>
-        )}
-      </div>
+      <ExerciseArt exercise={exercise} variant="card" />
       <div className="exercise-card-content">
         <div className="exercise-card-meta">
           <span>{groupLabels[exercise.primaryMuscleGroup] ?? exercise.primaryMuscleGroup}</span>
@@ -148,43 +182,51 @@ export function ExerciseLibraryPage() {
   const [difficulty, setDifficulty] = useState("");
   const [goal, setGoal] = useState(user.primaryGoal ?? "");
   const [page, setPage] = useState(1);
-  const [result, setResult] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [response, setResponse] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
+  const parameters = new URLSearchParams({ page: String(page), limit: "12" });
+  if (search) parameters.set("q", search);
+  if (muscleGroup) parameters.set("muscleGroup", muscleGroup);
+  if (equipment) parameters.set("equipment", equipment);
+  if (difficulty) parameters.set("difficulty", difficulty);
+  if (goal) {
+    parameters.set("goal", goal);
+    parameters.set("sort", "relevance");
+  }
+  const query = parameters.toString();
+  const requestKey = `${reloadKey}:${query}`;
+  const currentResponse = response?.key === requestKey ? response : null;
+  const result = currentResponse?.result;
+  const error = currentResponse?.error;
+
   useEffect(() => {
-    const timer = window.setTimeout(() => setSearch(searchText.trim()), 250);
+    const nextSearch = searchText.trim();
+    if (nextSearch === search) return;
+    const timer = window.setTimeout(() => {
+      setSearch(nextSearch);
+      setPage(1);
+    }, 250);
     return () => window.clearTimeout(timer);
-  }, [searchText]);
+  }, [search, searchText]);
 
   useEffect(() => {
     const controller = new AbortController();
-    const parameters = new URLSearchParams({ page: String(page), limit: "12" });
-    if (search) parameters.set("q", search);
-    if (muscleGroup) parameters.set("muscleGroup", muscleGroup);
-    if (equipment) parameters.set("equipment", equipment);
-    if (difficulty) parameters.set("difficulty", difficulty);
-    if (goal) {
-      parameters.set("goal", goal);
-      parameters.set("sort", "relevance");
-    }
-
-    setLoading(true);
-    setError("");
-    apiRequest(`/exercises?${parameters.toString()}`, { signal: controller.signal })
-      .then(setResult)
-      .catch((requestError) => {
-        if (requestError.name !== "AbortError") {
-          setError(requestError.message || "We could not load exercises. Please try again.");
-        }
+    apiRequest(`/exercises?${query}`, { signal: controller.signal })
+      .then((result) => {
+        if (!controller.signal.aborted) setResponse({ key: requestKey, result });
       })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+      .catch((requestError) => {
+        if (!controller.signal.aborted) {
+          setResponse({
+            key: requestKey,
+            error: requestError.message || "We could not load exercises. Please try again.",
+          });
+        }
       });
 
     return () => controller.abort();
-  }, [difficulty, equipment, goal, muscleGroup, page, reloadKey, search]);
+  }, [query, requestKey]);
 
   function updateFilter(setter) {
     return (event) => {
@@ -210,7 +252,7 @@ export function ExerciseLibraryPage() {
         <p className="eyebrow">Move with context</p>
         <h1 id="exercise-library-title">Exercise library</h1>
         <p className="section-description">
-          Search the curated catalog and open an exercise for instructions and tracking details.
+          Open an exercise for instructions and tracking details. The catalog illustrations are unreviewed concept art.
         </p>
 
         <form className="exercise-filters" onSubmit={(event) => event.preventDefault()}>
@@ -220,7 +262,7 @@ export function ExerciseLibraryPage() {
               autoComplete="off"
               id="exercise-search"
               maxLength="100"
-              onChange={(event) => updateFilter(setSearchText)(event)}
+              onChange={(event) => setSearchText(event.target.value)}
               placeholder="Try “row” or “press”"
               type="search"
               value={searchText}
@@ -259,7 +301,7 @@ export function ExerciseLibraryPage() {
           </button>
         </form>
 
-        {loading ? (
+        {!currentResponse ? (
           <p aria-live="polite" className="account-status">Loading exercises…</p>
         ) : error ? (
           <div className="exercise-message" role="alert">
@@ -296,7 +338,7 @@ export function ExerciseLibraryPage() {
                 >
                   Previous
                 </button>
-                <span aria-live="polite">Page {page} of {result.meta.totalPages}</span>
+                <span aria-live="polite">Page {result.meta.page} of {result.meta.totalPages}</span>
                 <button
                   className="button button-secondary"
                   disabled={!result.meta.hasNextPage}
@@ -368,7 +410,8 @@ export function ExerciseDetailPage() {
             </div>
             <div className="exercise-detail-grid">
               <section aria-labelledby="exercise-instructions-title" className="exercise-detail-panel">
-                <h2 id="exercise-instructions-title">Instructions</h2>
+                <h2 id="exercise-instructions-title" tabIndex={-1}>Instructions</h2>
+                <p className="exercise-content-review-note">Draft instructions awaiting qualified review.</p>
                 <ol className="exercise-instructions">
                   {exercise.instructions.map((instruction, index) => (
                     <li key={`${index}-${instruction}`}>{instruction}</li>
@@ -382,27 +425,15 @@ export function ExerciseDetailPage() {
                 ) : null}
               </section>
               <aside className="exercise-media-panel">
-                {exercise.name === "Push-Up" && !exercise.animation ? (
-                  <PushUpPreview />
-                ) : exercise.imageUrl ? (
-                  <img alt={`${exercise.name} reference`} className="exercise-detail-image" src={exercise.imageUrl} />
-                ) : (
-                  <div aria-hidden="true" className="exercise-detail-placeholder">FT</div>
-                )}
-                <h2>
-                  {exercise.animation
-                    ? "Reviewed demonstration"
-                    : exercise.name === "Push-Up"
-                      ? "Illustrative 3D preview"
-                      : "Demonstration unavailable"}
-                </h2>
-                <p>
-                  {exercise.animation
-                    ? "A reviewed animation is available for this exercise."
-                    : exercise.name === "Push-Up"
-                      ? "This locally hosted model is available as a technical preview; its movement has not been independently reviewed."
-                      : "No reviewed 3D animation or image is available. The exercise instructions remain available."}
-                </p>
+                <h2>Exercise illustration</h2>
+                <ExerciseArt exercise={exercise} variant="detail" />
+                {exercise.animation ? <h2>Reviewed demonstration</h2> : null}
+                {(exercise.slug === "push-up" || (!exercise.slug && exercise.name === "Push-Up")) && !exercise.animation ? (
+                  <>
+                    <h2>Illustrative 3D preview</h2>
+                    <PushUpPreview />
+                  </>
+                ) : null}
               </aside>
             </div>
             <p className="exercise-goal-tags">

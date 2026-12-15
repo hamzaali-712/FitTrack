@@ -156,8 +156,8 @@ export function ProgressPage() {
       <section className="library-content analytics-content">
         <p className="eyebrow">Completed workout trends</p>
         <h1>Progress</h1>
-        <label className="analytics-range" htmlFor="progress-weeks">
-          Time range
+        <div className="analytics-range">
+          <label htmlFor="progress-weeks">Time range</label>
           <select
             id="progress-weeks"
             onChange={(event) => setWeeks(Number(event.target.value))}
@@ -167,7 +167,7 @@ export function ProgressPage() {
               <option key={option} value={option}>{option} weeks</option>
             ))}
           </select>
-        </label>
+        </div>
         {loading ? (
           <p aria-live="polite" className="account-status">Loading progress…</p>
         ) : error ? (
@@ -190,7 +190,14 @@ export function ProgressPage() {
                     <h2 id="weekly-chart-title">Completed workouts by Monday week</h2>
                   </div>
                 </div>
-                <div aria-label="Weekly completed workout bar chart" className="analytics-chart" role="img">
+                <p className="input-hint" id="weekly-chart-help">Scroll to see more weeks, or open the data table for exact counts.</p>
+                <div
+                  aria-describedby="weekly-chart-help"
+                  aria-label="Weekly completed workout bar chart"
+                  className="analytics-chart"
+                  role="img"
+                  tabIndex={0}
+                >
                   {data.workoutsByWeek.map((week) => (
                     <div className="analytics-bar-column" key={week.weekStartLocal}>
                       <span aria-hidden="true">{week.completedWorkouts}</span>
@@ -206,6 +213,7 @@ export function ProgressPage() {
                 <details className="analytics-table-details">
                   <summary>View data table</summary>
                   <table>
+                    <caption>Completed workouts by Monday week</caption>
                     <thead>
                       <tr><th scope="col">Monday week</th><th scope="col">Completed workouts</th></tr>
                     </thead>
