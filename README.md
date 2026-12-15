@@ -2,6 +2,12 @@
 
 FitTrack is a personal workout-tracking web application built with React, Vite, Tailwind CSS, React Router, Node.js, Express, MongoDB, and Mongoose.
 
+## Live Deployment
+
+- **Frontend (Vercel SPA):** https://fittrack-xi-black.vercel.app
+- **Backend API (Render):** https://fittrack-api-608p.onrender.com
+- **Health / Readiness (same-origin via Vercel):** `https://fittrack-xi-black.vercel.app/api/v1/health` · `https://fittrack-xi-black.vercel.app/api/v1/ready`
+
 The project specifications are in [FitTrack-Professional-Docs/docs](./FitTrack-Professional-Docs/docs). They are the planning baseline; implementation and verification status is recorded here as work is completed.
 
 ## Requirements
@@ -18,14 +24,12 @@ The project specifications are in [FitTrack-Professional-Docs/docs](./FitTrack-P
    ```powershell
    npm install
    ```
-
 3. Start the API and client in separate terminals:
 
    ```powershell
    npm run dev:server
    npm run dev:client
    ```
-
 4. Open the Vite URL printed in the client terminal. The client proxies `/api/v1` to the Express API.
 
 After configuring a development MongoDB instance, seed the curated exercise catalog once or rerun it safely:
@@ -77,7 +81,7 @@ A licensed 3D feasibility candidate has been identified: [Open Anatomy 3D](https
 
 **Module 10 — Quality Engineering (verification performed; release gates remain blocked):** The current API/config, auth, catalog, plans, sessions/history/analytics, MongoDB, calculation, and asset suites passed (42 automated tests total); the production build passed. Browser E2E used a disposable MongoDB replica set and seeded test catalog to exercise registration/login, plan creation, performed-set save and reload, completion, history detail, dashboard, progress, active-session resume, abandon, and a simulated 503 save failure. The first 320px profile check found horizontal overflow; responsive navigation wrapping was corrected, then all nine authenticated screens passed the 320px no-horizontal-overflow check. Landing widths 320–1440px, plus landing and all nine authenticated screens at actual 200% browser zoom, showed no horizontal overflow. Mobile menu/skip-link keyboard smoke tests, reduced-motion preference, and selected 44px touch targets were checked. Full WCAG/axe and screen-reader audits and cross-browser runs remain outstanding. See the [quality verification report](./FitTrack-Professional-Docs/docs/QUALITY-VERIFICATION-REPORT.md). This does not clear the unreviewed 3D asset release gate.
 
-**Module 11 — Deployment and Handoff (preparation implemented; live deployment blocked):** Added validated IPv4/IPv6 API binding (`HOST`, loopback by default), startup waiting for registered Mongoose model indexes, a read-only deployment smoke command, and an operations guide aligned with the actual runtime configuration and package scripts. The selected target is a Render API with a Vercel SPA and same-origin `/api/v1` proxy. Vercel CLI reports logged out, Windows Application Control blocked the Render CLI binary, service URLs are unknown, and production MongoDB readiness/secret setup is unconfirmed. Automated and local smoke results are recorded in [the deployment verification report](./FitTrack-Professional-Docs/docs/DEPLOYMENT-VERIFICATION-REPORT.md). No live deployment is claimed. The 3D rights/movement-review gate, full accessibility audit, and cross-browser checks also remain open.
+**Module 11 — Deployment and Handoff:** The repository includes configurable API binding, startup index initialization, a read-only deployment smoke command, and the Vercel same-origin `/api/v1` proxy to Render. The public endpoints are listed above. The final sprint verified the integration locally. Live health, managed MongoDB readiness, provider settings, and release approvals remain separate checks. [Deployment verification report](./FitTrack-Professional-Docs/docs/DEPLOYMENT-VERIFICATION-REPORT.md)
 
 See the consolidated [module status and remaining work](./FitTrack-Professional-Docs/docs/MODULE-STATUS-AND-REMAINING-WORK.md) before resuming development or deployment.
 

@@ -9,10 +9,10 @@ This is the consolidated handoff for work still open in modules already started.
 
 ## Overall status
 
-- The core application modules and the Module 10 quality checks are implemented. Module 11 has provider-neutral deployment preparation, but no live service.
+- The core application modules and Module 10 quality checks are implemented. Module 11 includes provider-neutral operations guidance and the Vercel routing configuration.
 - The main authenticated flow was exercised against a disposable MongoDB replica set; this does not verify Atlas or production data.
 - The P0 realistic, licensed, independently reviewed 3D exercise demonstration is still blocked. The current push-up clip is explicitly illustrative and unreviewed.
-- The user selected **Render for the API** and **Vercel for the SPA**. Neither project nor public URL is configured. Vercel CLI is logged out; Windows Application Control blocked the Render CLI executable.
+- The repository records the **Render API** and **Vercel SPA** URLs and the same-origin API proxy. Live endpoint and provider checks are outside this sprint. [Public endpoints](../../README.md#live-deployment)
 - Production MongoDB readiness is unknown. A credential previously exposed in the conversation must be rotated and stored only in Render's secret settings; do not reuse it or paste a connection URI into chat.
 - Module 11 preparation is limited to operations guidance, startup checks, and a read-only smoke command. Live provisioning and deployment require a separate release decision.
 
@@ -30,7 +30,7 @@ This is the consolidated handoff for work still open in modules already started.
 | **08 — Workout History** | Owner-scoped, paginated history and read-only completed-session detail. FP-02 verified the list and performed-set detail in Chromium and Playwright WebKit. | Run the Firefox history checks. |
 | **09 — Dashboard and Analytics** | Completed-only dashboard/progress, documented calculations, timezone validation, and chart/table alternative. FP-02 verified chart and table semantics, keyboard access, and completed totals in Chromium and Playwright WebKit. | Perform hands-on screen-reader testing, run Firefox checks, and obtain product approval before changing the current UTC default timezone. |
 | **10 — Quality Engineering** | Automated suites and disposable-database browser flows. FP-02 covered Chromium and Playwright WebKit at 320px, Chromium at actual 200% zoom, reduced motion, and keyboard navigation. The FP-04 full-workspace npm audit returned zero findings. [Final-sprint verification](./QUALITY-VERIFICATION-REPORT.md#fp-04-final-sprint-verification) | Complete the Firefox lane, remaining manual contrast and assistive-technology testing, and performance verification on representative hardware. The lazy 3D viewer remains 969.26 kB minified and triggers Vite's 500 kB advisory. |
-| **11 — Deployment and Handoff** | Validated configurable bind host, startup index initialization, tested read-only smoke command, and provider-aware operational handoff. See [`DEPLOYMENT-VERIFICATION-REPORT.md`](./DEPLOYMENT-VERIFICATION-REPORT.md). | Deployment is intentionally paused. Obtain an approved way to run/authenticate Render CLI and authenticate Vercel; create/link the services and learn their exact URLs. Configure Vercel same-origin `/api/v1` proxying to Render and set Render `APP_ORIGIN` to the exact Vercel origin. Confirm/provision a replica-set database, store a newly rotated `MONGODB_URI` privately in Render, then verify connectivity, seed/index behavior, backups/restore, monitoring, real staging smoke, authenticated staging flows, and provider-specific rollback. Do not bypass Windows Application Control. |
+| **11 — Deployment and Handoff** | Configurable bind host, startup index initialization, tested read-only smoke command, documented Vercel and Render URLs, and a Vercel rewrite for same-origin `/api/v1` requests. [Deployment verification report](./DEPLOYMENT-VERIFICATION-REPORT.md) | Verify provider access, deployed routing, Render's allowed origin and trusted-proxy settings, and the managed replica set. In an authorized release check, confirm seed/index behavior, backups and restore, monitoring, staging smoke, authenticated staging flows, and provider rollback. |
 
 ## Cross-cutting release gates
 
