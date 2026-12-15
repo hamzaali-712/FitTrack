@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
+  <title id="title">Romanian Deadlift movement study</title>
+  <desc id="description">Figure hinged forward at the hips with a barbell held below the torso. Unreviewed concept art.</desc>
+  <style>
+    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ground{stroke:#31515b;stroke-width:1.5}
+    .machine{stroke:#579499;stroke-width:3.5}
+    .far{stroke:#50a7ac;stroke-width:5}
+    .near{stroke:#9bd8df;stroke-width:6}
+    .body{stroke:#ede7e3;stroke-width:8}
+    .weight{stroke:#ffa62b;stroke-width:3}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+    .still{display:none}
+    @media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}
+  </style>
+  <defs>
+    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
+      <stop stop-color="#25535b"/>
+      <stop offset="1" stop-color="#10252e"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#halo)"/>
+  <path class="ground" d="M20 132H220"/>
+  <g class="motion"><path class="far" d="M107 90l-7 20 1 19h10"><animate attributeName="d" values="M107 90l-7 20 1 19h10;M112 81l-6 26-5 22h10;M107 90l-7 20 1 19h10" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="far" d="M135 62l-1 14-6 18"><animate attributeName="d" values="M135 62l-1 14-6 18;M119 51l-7 16-3 18;M135 62l-1 14-6 18" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="body" d="M111 91l28-31"><animate attributeName="d" values="M111 91l28-31;M116 82l7-34;M111 91l28-31" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="near" d="M115 90l8 20 1 19h11"><animate attributeName="d" values="M115 90l8 20 1 19h11;M120 81l5 26-1 22h11;M115 90l8 20 1 19h11" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="near" d="M143 62l6 14 7 18"><animate attributeName="d" values="M143 62l6 14 7 18;M127 51l9 16 1 18;M143 62l6 14 7 18" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <circle class="head" cx="144" cy="48" r="9"><animate attributeName="cx" values="144;125;144" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/><animate attributeName="cy" values="48;35;48" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></circle>
+  <g><path class="weight" d="M115 94H169 M120 86v16 M164 86v16"/><animateTransform attributeName="transform" type="translate" values="0 0;-19 -9;0 0" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></g></g>
+  <g class="still"><path class="far" d="M107 90l-7 20 1 19h10"/>
+  <path class="far" d="M135 62l-1 14-6 18"/>
+  <path class="body" d="M111 91l28-31"/>
+  <path class="near" d="M115 90l8 20 1 19h11"/>
+  <path class="near" d="M143 62l6 14 7 18"/>
+  <circle class="head" cx="144" cy="48" r="9"/>
+  <path class="weight" d="M115 94H169 M120 86v16 M164 86v16"/></g>
+</svg>

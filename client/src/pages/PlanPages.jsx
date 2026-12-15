@@ -4,6 +4,7 @@ import { apiRequest, getCsrfToken } from "../auth/api.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import ExerciseArt from "../components/ExerciseArt.jsx";
 import { randomUUID } from "../utils/randomUUID.js";
+import { startWorkout } from "../utils/startWorkout.js";
 
 function ApplicationHeader({ active = "" }) {
   const { signOut, user } = useAuth();
@@ -287,6 +288,7 @@ function PlanEditor({ planId }) {
   const [exerciseQuery, setExerciseQuery] = useState("");
   const [exerciseGroup, setExerciseGroup] = useState("all");
   const [conflict, setConflict] = useState(null);
+  const [activeWorkout, setActiveWorkout] = useState(false);
   const pickerSearch = useRef(null);
   const conflictHeading = useRef(null);
   const reviewingConflict = Boolean(conflict);
@@ -409,7 +411,7 @@ function PlanEditor({ planId }) {
     if (!localFields.length) {
       setError("");
       setNotice("Your plan is up to date.");
-      return;
+      return savedPlan;
     }
     setSaving(true);
     setError("");
@@ -429,6 +431,7 @@ function PlanEditor({ planId }) {
       setSavedPlan(result);
       setConflict(null);
       setNotice("Plan saved successfully.");
+      return result;
     } catch (requestError) {
       if (requestError.code === "VERSION_CONFLICT") {
         setConflict({ latest: null });
@@ -439,6 +442,7 @@ function PlanEditor({ planId }) {
     } finally {
       setSaving(false);
     }
+    return null;
   }
 
   async function loadLatestPlan() {
@@ -467,18 +471,19 @@ function PlanEditor({ planId }) {
   }
 
   async function startDay(dayId) {
+    if (editorLocked) return;
+    const dayIndex = plan.days.findIndex((day) => day.id === dayId);
+    const snapshot = localFields.length ? await savePlan() : savedPlan;
+    const day = snapshot?.days[dayIndex];
+    if (!day?.exercises.length) return;
     setSaving(true);
     setError("");
+    setActiveWorkout(false);
     try {
-      const csrfToken = await getCsrfToken();
-      const result = await apiRequest("/sessions", {
-        method: "POST",
-        body: { planId, dayId },
-        csrfToken,
-        idempotencyKey: randomUUID(),
-      });
+      const result = await startWorkout(planId, day.id);
       navigate(`/workout/${result.id}`);
     } catch (requestError) {
+      setActiveWorkout(requestError.code === "ACTIVE_SESSION_EXISTS");
       setError(requestError.message || "We could not start this workout.");
     } finally {
       setSaving(false);
@@ -513,6 +518,7 @@ function PlanEditor({ planId }) {
           <>
             <h1>Edit workout plan</h1>
             {error ? <p className="account-error" role="alert">{error}</p> : null}
+            {activeWorkout ? <Link className="button button-secondary" to="/workout/active">Resume active workout</Link> : null}
             {notice ? <p className="account-status" role="status">{notice}</p> : null}
             {conflict ? (
               <section className="plan-version-conflict" aria-labelledby="plan-conflict-heading">
@@ -602,7 +608,7 @@ function PlanEditor({ planId }) {
                       onClick={() => startDay(day.id)}
                       type="button"
                     >
-                      Start workout
+                      {localFields.length ? "Save and start training" : "Start workout"}
                     </button>
                   </div>
                   {pickerDayId === day.id ? (

@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getCsrfToken, apiRequest } from "../auth/api.js";
 import { useAuth } from "../auth/AuthContext.jsx";
+import WorkoutTimer from "../components/WorkoutTimer.jsx";
+
+function confirmedSetIds(session) {
+  return new Set(session.exercises.flatMap(({ sets }) => sets.filter(({ completed }) => completed).map(({ id }) => id)));
+}
 
 function WorkoutHeader() {
   const { signOut, user } = useAuth();
@@ -38,6 +43,7 @@ export function WorkoutPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saveStatus, setSaveStatus] = useState({});
+  const [completedSets, setCompletedSets] = useState(() => new Set());
   const workoutHeading = useRef(null);
   const previousStatus = useRef(null);
   const status = session?.status;
@@ -65,6 +71,7 @@ export function WorkoutPage() {
         navigate(`/workout/${result.id}`, { replace: true });
       }
       setSession(result);
+      setCompletedSets(confirmedSetIds(result));
     } catch (requestError) {
       setError(requestError.message || "We could not load this workout.");
     } finally {
@@ -109,6 +116,12 @@ export function WorkoutPage() {
         },
       });
       setSession((current) => ({ ...current, version: result.version }));
+      setCompletedSets((current) => {
+        const next = new Set(current);
+        if (result.set.completed) next.add(set.id);
+        else next.delete(set.id);
+        return next;
+      });
       setSaveStatus((current) => ({ ...current, [set.id]: "saved" }));
     } catch (requestError) {
       if (requestError.status === 409) {
@@ -116,6 +129,7 @@ export function WorkoutPage() {
         try {
           const refreshed = await apiRequest(`/sessions/${sessionId}`);
           setSession(refreshed);
+          setCompletedSets(confirmedSetIds(refreshed));
           setError("The workout changed in another tab. Refetched the confirmed server values.");
         } catch {
           setError("We could not reconcile this workout. Reload before retrying.");
@@ -190,9 +204,12 @@ export function WorkoutPage() {
                 <Link className="button button-secondary" to="/plans">Return to plans</Link>
               )}
             </div>
+            {session.status === "in_progress" ? (
+              <WorkoutTimer completedSets={completedSets} key={session.id} session={session} />
+            ) : null}
             <div className="workout-exercises">
               {session.exercises.map((exercise) => (
-                <article className="workout-exercise" key={exercise.id}>
+                <article className="workout-exercise" id={`workout-exercise-${exercise.id}`} key={exercise.id} tabIndex={-1}>
                   <h2>{exercise.nameSnapshot}</h2>
                   <p>{exercise.targetSets} {exercise.targetSets === 1 ? "set" : "sets"} · {
                     exercise.trackingType === "duration"

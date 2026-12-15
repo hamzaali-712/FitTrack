@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
+  <title id="title">Skull Crusher movement study</title>
+  <desc id="description">Figure on a flat bench with elbows bent and a bar above the head. Unreviewed concept art.</desc>
+  <style>
+    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ground{stroke:#31515b;stroke-width:1.5}
+    .machine{stroke:#579499;stroke-width:3.5}
+    .far{stroke:#50a7ac;stroke-width:5}
+    .near{stroke:#9bd8df;stroke-width:6}
+    .body{stroke:#ede7e3;stroke-width:8}
+    .weight{stroke:#ffa62b;stroke-width:3}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+    .still{display:none}
+    @media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}
+  </style>
+  <defs>
+    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
+      <stop stop-color="#25535b"/>
+      <stop offset="1" stop-color="#10252e"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#halo)"/>
+  <path class="ground" d="M20 132H220"/>
+  <g class="motion"><path class="machine" d="M85 103h81m-68 0v26m55-26v26"/>
+  <path class="far" d="M103 95L84 106l-3 23H70"/>
+  <path class="far" d="M137 88l-9-29 22-4"><animate attributeName="d" values="M137 88l-9-29 22-4;M137 88l-9-29 0-18;M137 88l-9-29 22-4" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="body" d="M104 95l39-6"/>
+  <path class="near" d="M109 95l-8 12-6 22H83"/>
+  <path class="near" d="M144 89l-7-28 25-7"><animate attributeName="d" values="M144 89l-7-28 25-7;M144 89l-7-28 0-20;M144 89l-7-28 25-7" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <circle class="head" cx="157" cy="88" r="9"/>
+  <g><path class="weight" d="M141 54H173 M146 46v16 M168 46v16"/><animateTransform attributeName="transform" type="translate" values="0 0;-18 -13;0 0" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></g></g>
+  <g class="still"><path class="machine" d="M85 103h81m-68 0v26m55-26v26"/>
+  <path class="far" d="M103 95L84 106l-3 23H70"/>
+  <path class="far" d="M137 88l-9-29 22-4"/>
+  <path class="body" d="M104 95l39-6"/>
+  <path class="near" d="M109 95l-8 12-6 22H83"/>
+  <path class="near" d="M144 89l-7-28 25-7"/>
+  <circle class="head" cx="157" cy="88" r="9"/>
+  <path class="weight" d="M141 54H173 M146 46v16 M168 46v16"/></g>
+</svg>

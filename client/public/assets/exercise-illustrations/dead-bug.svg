@@ -21,9 +21,9 @@
   <path class="ground" d="M20 132H220"/>
   <path class="machine" d="M43 134h157"/>
   <path class="far" d="M109 121l-10-33H76"/>
-  <path class="far" d="M151 121l3-28 2-15"/>
+  <path class="far" d="M151 121l21-16 20-7"/>
   <path class="body" d="M107 123h51"/>
   <path class="near" d="M110 122l-35-10-26-11"/>
-  <path class="near" d="M153 121l21-16 20-7"/>
+  <path class="near" d="M153 121l3-28 2-15"/>
   <circle class="head" cx="172" cy="117" r="9"/>
 </svg>

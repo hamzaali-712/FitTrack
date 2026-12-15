@@ -1,7 +1,9 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { exerciseSeed } from "../server/src/catalog/exerciseSeed.js";
+import { motionPoses } from "./exercise-motion-poses.mjs";
 
 const output = new URL("../client/public/assets/exercise-illustrations/", import.meta.url);
+const motionOutput = new URL("../client/public/assets/exercise-motion/", import.meta.url);
 const dataDir = new URL("../client/src/data/", import.meta.url);
 
 const path = (style, points) => points ? `<path class="${style}" d="${points}"/>` : "";
@@ -217,7 +219,7 @@ const illustrations = {
     alt: "Figure lying on the back with opposite arm and leg extended.",
     head: [172, 117], body: "M107 123h51",
     farLeg: "M109 121l-10-33H76", nearLeg: "M110 122l-35-10-26-11",
-    farArm: "M151 121l3-28 2-15", nearArm: "M153 121l21-16 20-7",
+    farArm: "M151 121l21-16 20-7", nearArm: "M153 121l3-28 2-15",
     equipment: "M43 134h157",
   },
   "hanging-knee-raise": {
@@ -243,7 +245,7 @@ const illustrations = {
   "cycling": {
     alt: "Figure pedaling a stationary exercise bike with a fixed base.",
     head: [142, 43], body: "M106 79l27-24",
-    farLeg: "M105 80l24 13-8 13", nearLeg: "M107 81l12 22 13 13h8",
+    farLeg: "M105 80l27 7 6 13", nearLeg: "M107 81l13 24 18 19h8",
     farArm: "M131 56l11 14 21-2", nearArm: "M135 57l15 17 19-5",
     equipment: "M72 129h107 M92 128l16-39 25 23 34-44v61 M96 88h18",
     accessories: wheel(138, 112, 15),
@@ -259,21 +261,58 @@ const illustrations = {
   },
 };
 
-function renderSvg(name, figure) {
+function pathSignature(value) {
+  return value.match(/[a-z]|-?(?:\d*\.?\d+)/gi).map((token) => (
+    /^[a-z]$/i.test(token) ? token : "#"
+  )).join("");
+}
+
+function renderFigure(figure, motion) {
   const [headX, headY] = figure.head;
-  const shapes = [
-    path("machine", figure.equipment),
+  const { seconds = 2.6, weights: offsets = [], additional = [], ...pose } = motion ?? {};
+  const frames = motion ? [pose, ...additional] : [];
+  const easing = seconds >= 1.8 && frames.length === 1
+    ? ' calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"'
+    : "";
+  function animate(attribute, values) {
+    if (values.every((value) => value === values[0])) return "";
+    return `<animate attributeName="${attribute}" values="${[...values, values[0]].join(";")}" dur="${seconds}s" repeatCount="indefinite"${easing}/>`;
+  }
+  function movingPath(style, part) {
+    const start = figure[part];
+    if (!start) return "";
+    const values = [start, ...frames.map((frame) => frame[part] ?? start)];
+    if (values.some((value) => pathSignature(value) !== pathSignature(start))) {
+      throw new Error(`Mismatched animation geometry for ${figure.alt} (${part})`);
+    }
+    const animation = animate("d", values);
+    return animation ? `<path class="${style}" d="${start}">${animation}</path>` : path(style, start);
+  }
+  const headMotion = animate("cx", [headX, ...frames.map((frame) => frame.head?.[0] ?? headX)])
+    + animate("cy", [headY, ...frames.map((frame) => frame.head?.[1] ?? headY)]);
+  const weights = offsets.length ? [...figure.weights.matchAll(/<path\b[^>]*\/>/g)].map(([shape], index) => {
+    const [x, y] = offsets[index];
+    return `<g>${shape}<animateTransform attributeName="transform" type="translate" values="0 0;${x} ${y};0 0" dur="${seconds}s" repeatCount="indefinite"${easing}/></g>`;
+  }).join("") : figure.weights;
+  return [
+    movingPath("machine", "equipment"),
     figure.accessories,
-    path("far", figure.farLeg),
-    path("far", figure.farArm),
-    path("body", figure.body),
-    path("near", figure.nearLeg),
-    path("near", figure.nearArm),
-    `<circle class="head" cx="${headX}" cy="${headY}" r="9"/>`,
-    figure.weights,
+    movingPath("far", "farLeg"),
+    movingPath("far", "farArm"),
+    movingPath("body", "body"),
+    movingPath("near", "nearLeg"),
+    movingPath("near", "nearArm"),
+    `<circle class="head" cx="${headX}" cy="${headY}" r="9"${headMotion ? `>${headMotion}</circle>` : "/>"}`,
+    weights,
   ].filter(Boolean).join("\n  ");
+}
+
+function renderSvg(name, figure, motion) {
+  const still = renderFigure(figure);
+  const shapes = motion ? `<g class="motion">${renderFigure(figure, motion)}</g>
+  <g class="still">${still}</g>` : still;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
-  <title id="title">${xmlText(name)} concept illustration</title>
+  <title id="title">${xmlText(name)} ${motion ? "movement study" : "concept illustration"}</title>
   <desc id="description">${xmlText(figure.alt)} Unreviewed concept art.</desc>
   <style>
     .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -283,7 +322,9 @@ function renderSvg(name, figure) {
     .near{stroke:#9bd8df;stroke-width:6}
     .body{stroke:#ede7e3;stroke-width:8}
     .weight{stroke:#ffa62b;stroke-width:3}
-    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}${motion ? `
+    .still{display:none}
+    @media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}` : ""}
   </style>
   <defs>
     <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
@@ -298,19 +339,23 @@ function renderSvg(name, figure) {
 `;
 }
 
-if (Object.keys(illustrations).length !== exerciseSeed.length) {
-  throw new Error("Each seeded exercise needs exactly one illustration.");
+if ([illustrations, motionPoses].some((set) => Object.keys(set).length !== exerciseSeed.length)) {
+  throw new Error("Each seeded exercise needs a static illustration and a movement study.");
 }
 
 await mkdir(output, { recursive: true });
+await mkdir(motionOutput, { recursive: true });
 await mkdir(dataDir, { recursive: true });
 const descriptions = {};
 for (const exercise of exerciseSeed) {
   const { slug } = exercise;
-  if (!Object.hasOwn(illustrations, slug)) throw new Error(`Missing illustration for ${slug}`);
+  if (!Object.hasOwn(illustrations, slug) || !Object.hasOwn(motionPoses, slug)) {
+    throw new Error(`Missing artwork for ${slug}`);
+  }
   const figure = illustrations[slug];
   descriptions[slug] = figure.alt;
   await writeFile(new URL(`${slug}.svg`, output), renderSvg(exercise.name, figure));
+  await writeFile(new URL(`${slug}.svg`, motionOutput), renderSvg(exercise.name, figure, motionPoses[slug]));
 }
 await writeFile(new URL("exerciseIllustrations.json", dataDir), `${JSON.stringify(descriptions, null, 2)}\n`);
-console.log(`Generated ${exerciseSeed.length} static exercise illustrations.`);
+console.log(`Generated ${exerciseSeed.length} static illustrations and movement studies.`);

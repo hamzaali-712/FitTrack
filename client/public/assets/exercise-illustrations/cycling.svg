@@ -21,10 +21,10 @@
   <path class="ground" d="M20 132H220"/>
   <path class="machine" d="M72 129h107 M92 128l16-39 25 23 34-44v61 M96 88h18"/>
   <circle class="machine" cx="138" cy="112" r="15"/>
-  <path class="far" d="M105 80l24 13-8 13"/>
+  <path class="far" d="M105 80l27 7 6 13"/>
   <path class="far" d="M131 56l11 14 21-2"/>
   <path class="body" d="M106 79l27-24"/>
-  <path class="near" d="M107 81l12 22 13 13h8"/>
+  <path class="near" d="M107 81l13 24 18 19h8"/>
   <path class="near" d="M135 57l15 17 19-5"/>
   <circle class="head" cx="142" cy="43" r="9"/>
 </svg>

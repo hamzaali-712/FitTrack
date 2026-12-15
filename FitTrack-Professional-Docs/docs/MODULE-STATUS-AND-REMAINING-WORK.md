@@ -49,4 +49,10 @@ Module 10 recorded **42 passing automated tests** and its browser checks in [`QU
 
 ## Optional scope, not core completion claims
 
-The master plan lists the larger 80–120-exercise catalog, 6–10 verified clips, sub-muscle heatmaps, body-metric history, rest timer, advanced PR analytics, light mode, password recovery, custom exercises, and starter plans as P1/stretch work. The 25 animated studies remain supplemental concept art. The catalog uses dedicated static concept illustrations. Independent movement and rights reviews remain required for verified animations.
+The master plan lists the larger 80–120-exercise catalog, 6–10 verified clips, sub-muscle heatmaps, body-metric history, advanced PR analytics, light mode, password recovery, custom exercises, and starter plans as P1/stretch work. The rest timer is implemented on the workout session page. The catalog supplies static concept illustrations and optional motion studies for all 32 exercises. Independent movement and rights reviews remain required for verified animations.
+
+## Timed training and catalog motion
+
+The plan editor saves pending edits before starting a workout. Today’s training on the dashboard starts the chosen saved plan day. Both open the same session timer, with all selected exercises, a current exercise, elapsed session time, and a resumable countdown. The countdown stays separate from performed sets. Server confirmation remains the source of saved completion.
+
+The live smoke check verified the public SPA, liveness, readiness, and same-origin anonymous session denial. Verification of deployed proxy trust settings and managed database operations remains open.

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../auth/api.js";
 import { useAuth } from "../auth/AuthContext.jsx";
+import TodayTraining from "../components/TodayTraining.jsx";
 
 function ApplicationHeader({ active = "" }) {
   const { signOut, user } = useAuth();
@@ -79,10 +80,11 @@ export function DashboardPage() {
             <div className="analytics-primary-actions">
               <Link className="button button-primary" to="/exercises">Explore exercises</Link>
               <Link className="button button-secondary" to="/plans">Build or open plans</Link>
-              {data.activeSessionId
-                ? <Link className="button button-secondary" to={`/workout/${data.activeSessionId}`}>Resume active workout</Link>
-                : <Link className="button button-secondary" to="/plans">Start from a plan</Link>}
+              {data.activeSessionId ? (
+                <Link className="button button-secondary" to={`/workout/${data.activeSessionId}`}>Resume active workout</Link>
+              ) : null}
             </div>
+            {!data.activeSessionId ? <TodayTraining /> : null}
             <div className="analytics-stats">
               <StatCard detail="Completed workouts only" label="This week" value={data.completedWorkoutsThisWeek} />
               <StatCard detail="Performed completed sets" label="Sets" value={data.completedSetsThisWeek} />

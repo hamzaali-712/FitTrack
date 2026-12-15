@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
+  <title id="title">Overhead Press movement study</title>
+  <desc id="description">Standing figure holding a barbell overhead. Unreviewed concept art.</desc>
+  <style>
+    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ground{stroke:#31515b;stroke-width:1.5}
+    .machine{stroke:#579499;stroke-width:3.5}
+    .far{stroke:#50a7ac;stroke-width:5}
+    .near{stroke:#9bd8df;stroke-width:6}
+    .body{stroke:#ede7e3;stroke-width:8}
+    .weight{stroke:#ffa62b;stroke-width:3}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+    .still{display:none}
+    @media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}
+  </style>
+  <defs>
+    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
+      <stop stop-color="#25535b"/>
+      <stop offset="1" stop-color="#10252e"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#halo)"/>
+  <path class="ground" d="M20 132H220"/>
+  <g class="motion"><path class="far" d="M116 86l-9 22-1 21h8"/>
+  <path class="far" d="M114 55l-6-15-4-15"><animate attributeName="d" values="M114 55l-6-15-4-15;M114 55l-14 20 4-18;M114 55l-6-15-4-15" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="body" d="M120 53V88"/>
+  <path class="near" d="M124 86l9 22 1 21h8"/>
+  <path class="near" d="M126 55l6-15 4-15"><animate attributeName="d" values="M126 55l6-15 4-15;M126 55l14 20-4-18;M126 55l6-15 4-15" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <circle class="head" cx="120" cy="40" r="9"/>
+  <g><path class="weight" d="M84 25H156 M89 17v16 M151 17v16"/><animateTransform attributeName="transform" type="translate" values="0 0;0 32;0 0" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></g></g>
+  <g class="still"><path class="far" d="M116 86l-9 22-1 21h8"/>
+  <path class="far" d="M114 55l-6-15-4-15"/>
+  <path class="body" d="M120 53V88"/>
+  <path class="near" d="M124 86l9 22 1 21h8"/>
+  <path class="near" d="M126 55l6-15 4-15"/>
+  <circle class="head" cx="120" cy="40" r="9"/>
+  <path class="weight" d="M84 25H156 M89 17v16 M151 17v16"/></g>
+</svg>

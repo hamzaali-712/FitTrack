@@ -82,7 +82,7 @@ Middle content alternates illustration/text orientation or feature/card layout. 
 | `/exercises/:id` | Name, muscles, equipment, instructions, optional reviewed 3D viewer/poster, add-to-plan picker | Add to plan |
 | `/plans` | Owned plan cards, create, archive confirm | Create plan |
 | `/plans/:id` | Name, 1–7 days, exercise picker, ordered entries, reps/seconds/load, version conflict UX | Save and start day |
-| `/workout/:sessionId` | Snapshot, set rows, reps/weight or duration, statuses, resume, finish/abandon | Save set / Complete |
+| `/workout/:sessionId` | Session snapshot, elapsed time, current exercise, rest or timed-set countdown, set entry, resume, finish/abandon | Start timer / Save set / Complete |
 | `/history` | Paginated completed list, newest first, empty state | View details |
 | `/history/:sessionId` | Read-only immutable session snapshot | Return to history |
 | `/progress` | Weekly completion trend, exercise history, units/range and table alternative | Inspect trend |
@@ -104,6 +104,8 @@ Components must be reusable and keyboard-aware. Route-bound fetches have loading
 
 ## 7. Workout logging: highest priority form
 Touch-friendly rows, minimum 44px buttons, numeric keyboard hints and visible units; per-row completion toggles. Temporary empty values while typing allowed; validation on save. Display last server-confirmed values, local dirty edits, saving spinner and retry warnings without silently dropping inputs. Changing session state (complete/abandon) requires clear confirmation and API success; alternate tab stale versions return refetch/reconcile prompt.
+
+Start a saved workout day from Plans or Today’s training on the dashboard. The timer view uses the persisted exercise snapshot and reports server-confirmed set completion. Its countdown is local to the tab. An expired timer does not change a set. Exercise previews play on request in the detail or timer view, with a static option and reduced-motion support.
 
 ## 8. Graph design
 All production graphs use API data and explicit date windows. Chart shows title, x/y axis, unit, hovered/tapped label, empty state, accessible text/table equivalent. Color alone cannot distinguish series; labels and markers required. Intro landing graphs can be illustrative, clearly labeled.

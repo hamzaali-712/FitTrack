@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
+  <title id="title">Rowing Machine movement study</title>
+  <desc id="description">Figure seated on a rowing machine with feet braced and a handle near the torso. Unreviewed concept art.</desc>
+  <style>
+    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ground{stroke:#31515b;stroke-width:1.5}
+    .machine{stroke:#579499;stroke-width:3.5}
+    .far{stroke:#50a7ac;stroke-width:5}
+    .near{stroke:#9bd8df;stroke-width:6}
+    .body{stroke:#ede7e3;stroke-width:8}
+    .weight{stroke:#ffa62b;stroke-width:3}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+    .still{display:none}
+    @media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}
+  </style>
+  <defs>
+    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
+      <stop stop-color="#25535b"/>
+      <stop offset="1" stop-color="#10252e"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#halo)"/>
+  <path class="ground" d="M20 132H220"/>
+  <g class="motion"><path class="machine" d="M62 114h107m-96 0v15m87-15v15 M159 122l13-19 M127 91l60 11m-14 25h20"><animate attributeName="d" values="M62 114h107m-96 0v15m87-15v15 M159 122l13-19 M127 91l60 11m-14 25h20;M62 114h107m-96 0v15m87-15v15 M159 122l13-19 M166 89l21 13m-14 25h20;M62 114h107m-96 0v15m87-15v15 M159 122l13-19 M127 91l60 11m-14 25h20" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <circle class="machine" cx="182" cy="110" r="14"/>
+  <path class="far" d="M105 103l29-6 28 13"><animate attributeName="d" values="M105 103l29-6 28 13;M125 103l18-18 19 25;M105 103l29-6 28 13" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="far" d="M98 78l-12 18 37-6"><animate attributeName="d" values="M98 78l-12 18 37-6;M122 79l22 0 18 9;M98 78l-12 18 37-6" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="body" d="M109 103L99 76"><animate attributeName="d" values="M109 103L99 76;M129 103L123 77;M109 103L99 76" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="near" d="M112 105l27-3 29 12"><animate attributeName="d" values="M112 105l27-3 29 12;M132 105l18-15 18 24;M112 105l27-3 29 12" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="near" d="M104 77l-10 24 37-9"><animate attributeName="d" values="M104 77l-10 24 37-9;M128 78l20 4 22 8;M104 77l-10 24 37-9" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <circle class="head" cx="97" cy="63" r="9"><animate attributeName="cx" values="97;124;97" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/><animate attributeName="cy" values="63;64;63" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></circle>
+  <g><path class="weight" d="M121 86l13 6"/><animateTransform attributeName="transform" type="translate" values="0 0;39 -2;0 0" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></g></g>
+  <g class="still"><path class="machine" d="M62 114h107m-96 0v15m87-15v15 M159 122l13-19 M127 91l60 11m-14 25h20"/>
+  <circle class="machine" cx="182" cy="110" r="14"/>
+  <path class="far" d="M105 103l29-6 28 13"/>
+  <path class="far" d="M98 78l-12 18 37-6"/>
+  <path class="body" d="M109 103L99 76"/>
+  <path class="near" d="M112 105l27-3 29 12"/>
+  <path class="near" d="M104 77l-10 24 37-9"/>
+  <circle class="head" cx="97" cy="63" r="9"/>
+  <path class="weight" d="M121 86l13 6"/></g>
+</svg>

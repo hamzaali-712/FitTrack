@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
+  <title id="title">Dead Bug movement study</title>
+  <desc id="description">Figure lying on the back with opposite arm and leg extended. Unreviewed concept art.</desc>
+  <style>
+    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ground{stroke:#31515b;stroke-width:1.5}
+    .machine{stroke:#579499;stroke-width:3.5}
+    .far{stroke:#50a7ac;stroke-width:5}
+    .near{stroke:#9bd8df;stroke-width:6}
+    .body{stroke:#ede7e3;stroke-width:8}
+    .weight{stroke:#ffa62b;stroke-width:3}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+    .still{display:none}
+    @media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}
+  </style>
+  <defs>
+    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
+      <stop stop-color="#25535b"/>
+      <stop offset="1" stop-color="#10252e"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#halo)"/>
+  <path class="ground" d="M20 132H220"/>
+  <g class="motion"><path class="machine" d="M43 134h157"/>
+  <path class="far" d="M109 121l-10-33H76"/>
+  <path class="far" d="M151 121l21-16 20-7"><animate attributeName="d" values="M151 121l21-16 20-7;M151 121l2-26 1-19;M151 121l21-16 20-7" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="body" d="M107 123h51"/>
+  <path class="near" d="M110 122l-35-10-26-11"><animate attributeName="d" values="M110 122l-35-10-26-11;M110 122l-12-34-24 0;M110 122l-35-10-26-11" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="near" d="M153 121l3-28 2-15"/>
+  <circle class="head" cx="172" cy="117" r="9"/></g>
+  <g class="still"><path class="machine" d="M43 134h157"/>
+  <path class="far" d="M109 121l-10-33H76"/>
+  <path class="far" d="M151 121l21-16 20-7"/>
+  <path class="body" d="M107 123h51"/>
+  <path class="near" d="M110 122l-35-10-26-11"/>
+  <path class="near" d="M153 121l3-28 2-15"/>
+  <circle class="head" cx="172" cy="117" r="9"/></g>
+</svg>

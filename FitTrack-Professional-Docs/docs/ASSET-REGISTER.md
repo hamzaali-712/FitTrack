@@ -158,3 +158,9 @@ The 14 other studies remain in `exercise-studies/` as supplemental artwork with 
 The catalog illustrations carry unreviewed concept-art status. Qualified review of movement and written exercise content remains open. The Push-Up GLB still requires its exact export record and independent rights and movement approvals. Its existing poster fallback remains available. The catalog SVGs use no downloaded third-party artwork or animation data. [Static illustration generator](../../scripts/generate-exercise-illustrations.mjs) · [Original study sources](../../client/public/assets/exercise-studies/SOURCES.md)
 
 FP-04 aligned the landing navigation with the static anatomy artwork and labeled the written instructions as draft content on exercise detail pages. The illustration inventory, Push-Up GLB, poster, and review states carry forward. [Final-sprint verification](./QUALITY-VERIFICATION-REPORT.md#fp-04-final-sprint-verification)
+
+## 9. Catalog movement studies
+
+The 32 exact catalog slugs from the inventory above each map to `client/public/assets/exercise-motion/<catalog-slug>.svg`. Each file adapts the corresponding original FitTrack drawing with authored SVG joint and equipment motion. The forearm plank shows subtle breathing while maintaining the held position. Exercise details and the current workout exercise load the moving SVG on request. Static artwork remains available for reduced motion, failed downloads, cards, and picker rows.
+
+The drawings and animation keyframes are unreviewed concept art. They do not change the verified-media policy or the separate approval status of the bundled Push-Up GLB. [Motion pose source](../../scripts/exercise-motion-poses.mjs)

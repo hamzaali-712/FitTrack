@@ -427,8 +427,7 @@ function Hero() {
           </a>
         </div>
         <p className="availability-note">
-          Accounts and profile preferences are available. Workout planning and
-          tracking are being built module by module.
+          Create a plan, start a workout with a timer, and log your sets.
         </p>
       </div>
       <div className="hero-visual">

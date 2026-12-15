@@ -1950,6 +1950,11 @@ h1, h2, h3, h4, p {
   font-size: 0.85rem;
 }
 
+.exercise-motion-control {
+  min-height: 2.75rem;
+  margin-top: 0.6rem;
+}
+
 .exercise-placeholder {
   display: grid;
   place-items: center;
@@ -2436,6 +2441,92 @@ h1, h2, h3, h4, p {
   max-width: 1120px;
 }
 
+.workout-timer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: start;
+  gap: 1.25rem;
+  margin-block: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--color-line);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.workout-timer-main { min-width: 0; }
+
+.workout-timer-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+}
+
+.workout-timer-heading h2,
+.today-training h2 { margin: 0; color: var(--color-heading); font-size: 1.2rem; }
+
+.workout-timer-heading span,
+.workout-timer-main > p,
+.workout-countdown p,
+.today-training-summary {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+.workout-timer-main > p { margin: 0.25rem 0 1rem; }
+.workout-current { display: grid; gap: 0.5rem; }
+
+.workout-current-field,
+.today-training-fields > div {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  color: var(--color-ink);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.workout-current select,
+.today-training-fields select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: 0.55rem;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.workout-countdown {
+  margin-top: 1.05rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.workout-countdown p { margin: 0; }
+.workout-clock {
+  margin: 0.15rem 0 0.65rem;
+  color: var(--color-heading);
+  font-size: 2.75rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.workout-countdown .plan-actions {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0.55rem;
+}
+
+.workout-countdown .button { padding-inline: 0.85rem; }
+.workout-countdown .button,
+.today-training-fields .button { min-height: 2.75rem; }
+.workout-countdown .workout-timer-status { margin-top: 0.35rem; min-height: 1.4em; }
+.workout-timer .exercise-art-detail figcaption { margin-bottom: 0; }
+
 .workout-heading {
   display: flex;
   align-items: flex-end;
@@ -2575,6 +2666,16 @@ h1, h2, h3, h4, p {
   padding: clamp(1rem, 3vw, 1.4rem);
   margin-top: 1rem;
 }
+
+.today-training { margin-bottom: 1.25rem; }
+.today-training-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  align-items: end;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+.today-training-summary { margin: 0.65rem 0 0; }
 
 .analytics-panel-heading {
   display: flex;

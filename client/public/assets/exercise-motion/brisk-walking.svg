@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
+  <title id="title">Brisk Walking movement study</title>
+  <desc id="description">Walking figure shown mid-stride with a foot in contact with the ground. Unreviewed concept art.</desc>
+  <style>
+    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ground{stroke:#31515b;stroke-width:1.5}
+    .machine{stroke:#579499;stroke-width:3.5}
+    .far{stroke:#50a7ac;stroke-width:5}
+    .near{stroke:#9bd8df;stroke-width:6}
+    .body{stroke:#ede7e3;stroke-width:8}
+    .weight{stroke:#ffa62b;stroke-width:3}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+    .still{display:none}
+    @media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}
+  </style>
+  <defs>
+    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
+      <stop stop-color="#25535b"/>
+      <stop offset="1" stop-color="#10252e"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#halo)"/>
+  <path class="ground" d="M20 132H220"/>
+  <g class="motion"><path class="far" d="M116 87l-21 19-24 18h-8"><animate attributeName="d" values="M116 87l-21 19-24 18h-8;M116 87l20 21 16 21h11;M116 87l-21 19-24 18h-8" dur="1.55s" repeatCount="indefinite"/></path>
+  <path class="far" d="M125 58l13 19 15-6"><animate attributeName="d" values="M125 58l13 19 15-6;M125 58l-17 15-4 17;M125 58l13 19 15-6" dur="1.55s" repeatCount="indefinite"/></path>
+  <path class="body" d="M119 88l9-31"/>
+  <path class="near" d="M122 88l20 20 15 21h11"><animate attributeName="d" values="M122 88l20 20 15 21h11;M122 88l-20 18-24 18h-8;M122 88l20 20 15 21h11" dur="1.55s" repeatCount="indefinite"/></path>
+  <path class="near" d="M124 61l-16 15-3 16"><animate attributeName="d" values="M124 61l-16 15-3 16;M124 61l15 16 15-7;M124 61l-16 15-3 16" dur="1.55s" repeatCount="indefinite"/></path>
+  <circle class="head" cx="131" cy="44" r="9"/></g>
+  <g class="still"><path class="far" d="M116 87l-21 19-24 18h-8"/>
+  <path class="far" d="M125 58l13 19 15-6"/>
+  <path class="body" d="M119 88l9-31"/>
+  <path class="near" d="M122 88l20 20 15 21h11"/>
+  <path class="near" d="M124 61l-16 15-3 16"/>
+  <circle class="head" cx="131" cy="44" r="9"/></g>
+</svg>

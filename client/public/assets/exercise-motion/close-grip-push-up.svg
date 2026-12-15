@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
+  <title id="title">Close-Grip Push-Up movement study</title>
+  <desc id="description">Figure supported on toes and closely spaced hands under the chest. Unreviewed concept art.</desc>
+  <style>
+    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ground{stroke:#31515b;stroke-width:1.5}
+    .machine{stroke:#579499;stroke-width:3.5}
+    .far{stroke:#50a7ac;stroke-width:5}
+    .near{stroke:#9bd8df;stroke-width:6}
+    .body{stroke:#ede7e3;stroke-width:8}
+    .weight{stroke:#ffa62b;stroke-width:3}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+    .still{display:none}
+    @media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}
+  </style>
+  <defs>
+    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
+      <stop stop-color="#25535b"/>
+      <stop offset="1" stop-color="#10252e"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#halo)"/>
+  <path class="ground" d="M20 132H220"/>
+  <g class="motion"><path class="far" d="M101 94l-31 11-31 14-1 9"><animate attributeName="d" values="M101 94l-31 11-31 14-1 9;M100 111l-30 5-31 3-1 9;M101 94l-31 11-31 14-1 9" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="far" d="M148 89l-6 17 10 23h4"><animate attributeName="d" values="M148 89l-6 17 10 23h4;M147 109l-13 8 18 12h4;M148 89l-6 17 10 23h4" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="body" d="M105 94l50-5"><animate attributeName="d" values="M105 94l50-5;M104 111l50-2;M105 94l50-5" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="near" d="M109 95l-31 13-29 13-1 8"><animate attributeName="d" values="M109 95l-31 13-29 13-1 8;M108 112l-30 8-29 1-1 8;M109 95l-31 13-29 13-1 8" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <path class="near" d="M156 89l-6 19 11 21h5"><animate attributeName="d" values="M156 89l-6 19 11 21h5;M155 109l-13 9 19 11h5;M156 89l-6 19 11 21h5" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>
+  <circle class="head" cx="171" cy="87" r="9"><animate attributeName="cx" values="171;169;171" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/><animate attributeName="cy" values="87;108;87" dur="2.6s" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></circle></g>
+  <g class="still"><path class="far" d="M101 94l-31 11-31 14-1 9"/>
+  <path class="far" d="M148 89l-6 17 10 23h4"/>
+  <path class="body" d="M105 94l50-5"/>
+  <path class="near" d="M109 95l-31 13-29 13-1 8"/>
+  <path class="near" d="M156 89l-6 19 11 21h5"/>
+  <circle class="head" cx="171" cy="87" r="9"/></g>
+</svg>

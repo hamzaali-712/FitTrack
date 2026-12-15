@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
+  <title id="title">Running movement study</title>
+  <desc id="description">Running figure in mid-stride, with both feet above the ground. Unreviewed concept art.</desc>
+  <style>
+    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ground{stroke:#31515b;stroke-width:1.5}
+    .machine{stroke:#579499;stroke-width:3.5}
+    .far{stroke:#50a7ac;stroke-width:5}
+    .near{stroke:#9bd8df;stroke-width:6}
+    .body{stroke:#ede7e3;stroke-width:8}
+    .weight{stroke:#ffa62b;stroke-width:3}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+    .still{display:none}
+    @media(prefers-reduced-motion:reduce){.motion{display:none}.still{display:inline}}
+  </style>
+  <defs>
+    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
+      <stop stop-color="#25535b"/>
+      <stop offset="1" stop-color="#10252e"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#halo)"/>
+  <path class="ground" d="M20 132H220"/>
+  <g class="motion"><path class="machine" d="M58 78h21 M51 87h13"/>
+  <path class="far" d="M120 82l-19 25-26-15-4 7"><animate attributeName="d" values="M120 82l-19 25-26-15-4 7;M121 80l27 7 9 23 9 1;M120 82l-19 25-26-15-4 7" dur="1.05s" repeatCount="indefinite"/></path>
+  <path class="far" d="M135 57l-18 14-14-7"><animate attributeName="d" values="M135 57l-18 14-14-7;M136 53l13 16 18-10;M135 57l-18 14-14-7" dur="1.05s" repeatCount="indefinite"/></path>
+  <path class="body" d="M122 83l17-28"><animate attributeName="d" values="M122 83l17-28;M123 81l17-30;M122 83l17-28" dur="1.05s" repeatCount="indefinite"/></path>
+  <path class="near" d="M124 84l28 6 9 23 9 1"><animate attributeName="d" values="M124 84l28 6 9 23 9 1;M125 82l-19 25-25-16-5 6;M124 84l28 6 9 23 9 1" dur="1.05s" repeatCount="indefinite"/></path>
+  <path class="near" d="M142 57l11 16 18-10"><animate attributeName="d" values="M142 57l11 16 18-10;M143 53l-18 16-14-7;M142 57l11 16 18-10" dur="1.05s" repeatCount="indefinite"/></path>
+  <circle class="head" cx="146" cy="43" r="9"><animate attributeName="cx" values="146;147;146" dur="1.05s" repeatCount="indefinite"/><animate attributeName="cy" values="43;39;43" dur="1.05s" repeatCount="indefinite"/></circle></g>
+  <g class="still"><path class="machine" d="M58 78h21 M51 87h13"/>
+  <path class="far" d="M120 82l-19 25-26-15-4 7"/>
+  <path class="far" d="M135 57l-18 14-14-7"/>
+  <path class="body" d="M122 83l17-28"/>
+  <path class="near" d="M124 84l28 6 9 23 9 1"/>
+  <path class="near" d="M142 57l11 16 18-10"/>
+  <circle class="head" cx="146" cy="43" r="9"/></g>
+</svg>

@@ -89,6 +89,10 @@ The static anatomy preview is a fallback, not the required verified 3D exercise 
 
 FP-03B adds 32 static SVG concept illustrations to the exercise library, detail pages, and plan picker. The app selects them by catalog slug. They are unreviewed concept art. Regenerate with `node scripts/generate-exercise-illustrations.mjs` and verify coverage with `node --test scripts/exercise-illustrations.test.mjs`. [Catalog illustration inventory](./FitTrack-Professional-Docs/docs/ASSET-REGISTER.md#8-fp-03b-catalog-illustration-inventory)
 
+Every catalog exercise also has a local SVG movement study. Use **Play movement** on the exercise detail page or for the current exercise in a workout. Preview playback is opt-in, with a static image available for reduced motion and asset failures. The art remains unreviewed. The same generator writes the static and animated files, and `node --test scripts/exercise-motion.test.mjs` checks the animation inventory.
+
+Start a day from the plan editor or choose a saved plan and day in **Today’s training** on the dashboard. Both open the session’s workout timer with the selected exercises, elapsed session time, and a rest or timed-set countdown. The countdown can be paused, resumed, or reset, and survives reloads in the same tab. Completed sets still require a save confirmed by the API.
+
 The 25 [animated exercise studies](./client/public/assets/exercise-studies) remain a supplemental concept-art collection. Its 24 published exercise names and the Kettlebell Swing draft name are credited in the local study sources. Regenerate and test that set with `npm run generate:exercise-svg` and `npm run test:exercise-svg`.
 
 The final-sprint full-workspace `npm audit` returned zero advisories on 2026-12-15. The existing dependency updates were retained. Vite's development and preview servers bind to loopback.
