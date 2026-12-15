@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getCsrfToken, apiRequest } from "../auth/api.js";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -38,6 +38,16 @@ export function WorkoutPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saveStatus, setSaveStatus] = useState({});
+  const workoutHeading = useRef(null);
+  const previousStatus = useRef(null);
+  const status = session?.status;
+
+  useEffect(() => {
+    if (previousStatus.current === "in_progress" && (status === "completed" || status === "abandoned")) {
+      workoutHeading.current?.focus();
+    }
+    previousStatus.current = status;
+  }, [status]);
 
   async function loadSession() {
     setLoading(true);
@@ -163,8 +173,8 @@ export function WorkoutPage() {
           <>
             <div className="workout-heading">
               <div>
-                <p className="eyebrow">{session.status.replaceAll("_", " ")}</p>
-                <h1>{session.planNameSnapshot}</h1>
+                <p className="eyebrow" role="status">{session.status.replaceAll("_", " ")}</p>
+                <h1 ref={workoutHeading} tabIndex={-1}>{session.planNameSnapshot}</h1>
                 <p>{session.dayLabelSnapshot}</p>
               </div>
               {session.status === "in_progress" ? (
@@ -191,8 +201,8 @@ export function WorkoutPage() {
                   }</p>
                   <div className="workout-set-list">
                     {exercise.sets.map((set) => (
-                      <div className="workout-set" key={set.id}>
-                        <strong>Set {set.position + 1}</strong>
+                      <div className="workout-set" key={set.id} role="group" aria-labelledby={`workout-set-${set.id}`}>
+                        <strong id={`workout-set-${set.id}`}>Set {set.position + 1}</strong>
                         {exercise.trackingType !== "duration" ? (
                           <label>
                             Reps

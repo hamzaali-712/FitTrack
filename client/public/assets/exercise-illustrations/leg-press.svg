@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
+  <title id="title">Leg Press concept illustration</title>
+  <desc id="description">Figure in a reclined leg press machine with feet against an angled platform. Unreviewed concept art.</desc>
+  <style>
+    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ground{stroke:#31515b;stroke-width:1.5}
+    .machine{stroke:#579499;stroke-width:3.5}
+    .far{stroke:#50a7ac;stroke-width:5}
+    .near{stroke:#9bd8df;stroke-width:6}
+    .body{stroke:#ede7e3;stroke-width:8}
+    .weight{stroke:#ffa62b;stroke-width:3}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+  </style>
+  <defs>
+    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
+      <stop stop-color="#25535b"/>
+      <stop offset="1" stop-color="#10252e"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#halo)"/>
+  <path class="ground" d="M20 132H220"/>
+  <path class="machine" d="M67 88l41 27h25m-53-18-6 33h107 M132 129l46-67 M154 73l21 19 M178 62l13 11"/>
+  <path class="far" d="M112 106l13-30 34 4"/>
+  <path class="far" d="M89 92l5 17 20 7"/>
+  <path class="body" d="M115 108L84 88"/>
+  <path class="near" d="M118 108l17-24 32 4"/>
+  <path class="near" d="M93 94l12 19 20 3"/>
+  <circle class="head" cx="75" cy="79" r="9"/>
+</svg>

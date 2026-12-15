@@ -112,14 +112,33 @@ function buildPose(config) {
   };
 }
 
-function animatedPath(className, key, poses, duration) {
+function posePath(className, key, poses, duration) {
+  const path = `<path class="${className}" d="${poses[0].paths[key]}"`;
+  if (!duration) return `${path}/>`;
   const values = poses.map((pose) => pose.paths[key]).join(";");
-  return `<path class="${className}" d="${poses[0].paths[key]}"><animate attributeName="d" values="${values}" keyTimes="0;0.5;1" dur="${duration}s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>`;
+  return `${path}><animate attributeName="d" values="${values}" keyTimes="0;0.5;1" dur="${duration}s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/></path>`;
 }
 
-function animatedCircle(className, key, poses, duration, radius) {
-  const values = poses.map((pose) => pair(pose[key])).join(";");
-  return `<circle class="${className}" cx="${poses[0][key][0]}" cy="${poses[0][key][1]}" r="${radius}"><animate attributeName="cx" values="${poses.map((pose) => pose[key][0]).join(";")}" keyTimes="0;0.5;1" dur="${duration}s" repeatCount="indefinite"/><animate attributeName="cy" values="${poses.map((pose) => pose[key][1]).join(";")}" keyTimes="0;0.5;1" dur="${duration}s" repeatCount="indefinite"/></circle>`;
+function poseCircle(className, key, poses, duration, radius) {
+  const [x, y] = poses[0][key];
+  const circle = `<circle class="${className}" cx="${x}" cy="${y}" r="${radius}"`;
+  if (!duration) return `${circle}/>`;
+  return `${circle}><animate attributeName="cx" values="${poses.map((pose) => pose[key][0]).join(";")}" keyTimes="0;0.5;1" dur="${duration}s" repeatCount="indefinite"/><animate attributeName="cy" values="${poses.map((pose) => pose[key][1]).join(";")}" keyTimes="0;0.5;1" dur="${duration}s" repeatCount="indefinite"/></circle>`;
+}
+
+function createFigure(poses, duration) {
+  return [
+    posePath("far-limb", "leftLeg", poses, duration),
+    posePath("body", "torso", poses, duration),
+    posePath("far-limb", "leftArm", poses, duration),
+    posePath("near-limb", "rightLeg", poses, duration),
+    posePath("near-limb", "rightArm", poses, duration),
+    poseCircle("head", "head", poses, duration, 11),
+    poseCircle("joint", "leftKnee", poses, duration, 3.5),
+    poseCircle("joint", "rightKnee", poses, duration, 3.5),
+    poseCircle("joint", "leftElbow", poses, duration, 3),
+    poseCircle("joint", "rightElbow", poses, duration, 3),
+  ].join("\n    ");
 }
 
 function createSvg(exercise) {
@@ -136,21 +155,18 @@ function createSvg(exercise) {
   <desc id="${descId}">Original simplified looping movement illustration. It is not form instruction and has not received independent exercise review.</desc>
   <style>
     .background{fill:#10252e}.ground{stroke:#31515b;stroke-width:2}.body{stroke:#ede7e3;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}.far-limb{stroke:#489fb5;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.near-limb{stroke:#82c0cc;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.joint{fill:#ffa62b;stroke:#10252e;stroke-width:2}.head{fill:#82c0cc;stroke:#ede7e3;stroke-width:3}.eyebrow{fill:#ffa62b;font:600 8px system-ui,sans-serif;letter-spacing:1.2px}.label{fill:#ede7e3;font:600 11px system-ui,sans-serif}.caption{fill:#a8c6cc;font:500 7px system-ui,sans-serif;letter-spacing:.5px}
-    @media(prefers-reduced-motion:reduce){animate{display:none!important}}
+    .study-still{display:none}
+    @media(prefers-reduced-motion:reduce){.study-motion{display:none}.study-still{display:inline}}
   </style>
   <rect class="background" x="1" y="1" width="238" height="248" rx="18"/>
   <text class="eyebrow" x="16" y="22">${status}</text>
   <path class="ground" d="M18 ${floorY}H222"/>
-  ${animatedPath("far-limb", "leftLeg", poses, duration)}
-  ${animatedPath("body", "torso", poses, duration)}
-  ${animatedPath("far-limb", "leftArm", poses, duration)}
-  ${animatedPath("near-limb", "rightLeg", poses, duration)}
-  ${animatedPath("near-limb", "rightArm", poses, duration)}
-  ${animatedCircle("head", "head", poses, duration, 11)}
-  ${animatedCircle("joint", "leftKnee", poses, duration, 3.5)}
-  ${animatedCircle("joint", "rightKnee", poses, duration, 3.5)}
-  ${animatedCircle("joint", "leftElbow", poses, duration, 3)}
-  ${animatedCircle("joint", "rightElbow", poses, duration, 3)}
+  <g class="study-motion">
+    ${createFigure(poses, duration)}
+  </g>
+  <g class="study-still">
+    ${createFigure(poses)}
+  </g>
   <text class="label" x="120" y="224" text-anchor="middle">${escapeXml(exercise.name)}</text>
   <text class="caption" x="120" y="238" text-anchor="middle">CONCEPT ART · NOT FORM GUIDANCE</text>
 </svg>
@@ -191,7 +207,7 @@ These are original, simplified vector movement studies created for FitTrack. The
 - Source reference: [OpenGym3D at revision ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae](https://github.com/AssiamahS/opengym3d/tree/ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae).
 - Published-name reference: [v1 exercise-pack listing](https://github.com/AssiamahS/opengym3d/blob/ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae/dist/GUMROAD_LISTING.md); draft-name reference: [Kettlebell Swing definition](https://github.com/AssiamahS/opengym3d/blob/ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae/exercises/kettlebell_swing.json).
 - These files are supplementary concept art, not exercise instructions, biomechanical validation, or substitutes for the licensed realistic 3D model and independently reviewed clip required by the product specification.
-- Each SVG includes a reduced-motion rule and an accessible title/description. The animated drawings are not independently reviewed and must not be presented as form guidance.
+- Each SVG includes an accessible title and description. Reduced-motion mode displays an unanimated copy of the opening pose. The drawings remain unreviewed concept art.
 
 Regenerate from the project root with \`npm run generate:exercise-svg\`.
 `, "utf8");

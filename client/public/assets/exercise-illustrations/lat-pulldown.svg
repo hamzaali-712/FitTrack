@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
+  <title id="title">Lat Pulldown concept illustration</title>
+  <desc id="description">Seated figure holding a wide bar suspended from a cable overhead. Unreviewed concept art.</desc>
+  <style>
+    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ground{stroke:#31515b;stroke-width:1.5}
+    .machine{stroke:#579499;stroke-width:3.5}
+    .far{stroke:#50a7ac;stroke-width:5}
+    .near{stroke:#9bd8df;stroke-width:6}
+    .body{stroke:#ede7e3;stroke-width:8}
+    .weight{stroke:#ffa62b;stroke-width:3}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+  </style>
+  <defs>
+    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
+      <stop stop-color="#25535b"/>
+      <stop offset="1" stop-color="#10252e"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#halo)"/>
+  <path class="ground" d="M20 132H220"/>
+  <path class="machine" d="M158 130h23V20h-61v24 M97 105h47m-25 0v25"/>
+  <path class="far" d="M115 100l-20 9v20h-8"/>
+  <path class="far" d="M115 75l-17-13-6-16"/>
+  <path class="body" d="M119 100V74"/>
+  <path class="near" d="M123 100l20 9v20h9"/>
+  <path class="near" d="M125 75l17-13 6-16"/>
+  <circle class="head" cx="120" cy="61" r="9"/>
+  <path class="weight" d="M84 51l10-7h52l10 7"/>
+</svg>

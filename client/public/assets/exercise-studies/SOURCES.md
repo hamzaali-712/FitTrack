@@ -7,6 +7,6 @@ These are original, simplified vector movement studies created for FitTrack. The
 - Source reference: [OpenGym3D at revision ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae](https://github.com/AssiamahS/opengym3d/tree/ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae).
 - Published-name reference: [v1 exercise-pack listing](https://github.com/AssiamahS/opengym3d/blob/ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae/dist/GUMROAD_LISTING.md); draft-name reference: [Kettlebell Swing definition](https://github.com/AssiamahS/opengym3d/blob/ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae/exercises/kettlebell_swing.json).
 - These files are supplementary concept art, not exercise instructions, biomechanical validation, or substitutes for the licensed realistic 3D model and independently reviewed clip required by the product specification.
-- Each SVG includes a reduced-motion rule and an accessible title/description. The animated drawings are not independently reviewed and must not be presented as form guidance.
+- Each SVG includes an accessible title and description. Reduced-motion mode displays an unanimated copy of the opening pose. The drawings remain unreviewed concept art.
 
 Regenerate from the project root with `npm run generate:exercise-svg`.

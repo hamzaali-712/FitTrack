@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ApiClientError, apiRequest } from "../auth/api.js";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -33,6 +33,27 @@ function fieldErrorFor(error, name) {
   return error instanceof ApiClientError
     ? error.fieldErrors.find((item) => item.field === name)?.message
     : undefined;
+}
+
+function fieldErrorAttributes(error, field, inputId, hintId) {
+  const invalid = Boolean(fieldErrorFor(error, field));
+  return {
+    "aria-invalid": invalid || undefined,
+    "aria-describedby": [hintId, invalid ? `${inputId}-error` : null].filter(Boolean).join(" ") || undefined,
+  };
+}
+
+function FieldError({ error, field, inputId }) {
+  const message = fieldErrorFor(error, field);
+  return message ? <p className="field-error" id={`${inputId}-error`}>{message}</p> : null;
+}
+
+function useInvalidFieldFocus(error) {
+  const form = useRef(null);
+  useEffect(() => {
+    if (error) form.current?.querySelector('[aria-invalid="true"]')?.focus();
+  }, [error]);
+  return form;
 }
 
 function AccountFrame({ eyebrow, title, children, footer }) {
@@ -127,6 +148,7 @@ export function RegisterPage() {
   const [values, setValues] = useState({ name: "", email: "", password: "" });
   const [error, setError] = useState(null);
   const [pending, setPending] = useState(false);
+  const form = useInvalidFieldFocus(error);
 
   useEffect(() => {
     if (user) navigate("/profile", { replace: true });
@@ -152,10 +174,11 @@ export function RegisterPage() {
       title="Create your account."
       footer={<>Already registered? <Link to="/login">Sign in</Link></>}
     >
-      <form className="account-form" onSubmit={handleSubmit}>
+      <form className="account-form" onSubmit={handleSubmit} ref={form}>
         {error ? <p className="account-error" role="alert">{getErrorMessage(error)}</p> : null}
         <label htmlFor="register-name">Name</label>
         <input
+          {...fieldErrorAttributes(error, "name", "register-name")}
           autoComplete="name"
           id="register-name"
           maxLength="80"
@@ -165,9 +188,10 @@ export function RegisterPage() {
           type="text"
           value={values.name}
         />
-        {fieldErrorFor(error, "name") ? <p className="field-error">{fieldErrorFor(error, "name")}</p> : null}
+        <FieldError error={error} field="name" inputId="register-name" />
         <label htmlFor="register-email">Email</label>
         <input
+          {...fieldErrorAttributes(error, "email", "register-email")}
           autoComplete="email"
           id="register-email"
           maxLength="254"
@@ -176,9 +200,10 @@ export function RegisterPage() {
           type="email"
           value={values.email}
         />
-        {fieldErrorFor(error, "email") ? <p className="field-error">{fieldErrorFor(error, "email")}</p> : null}
+        <FieldError error={error} field="email" inputId="register-email" />
         <label htmlFor="register-password">Password</label>
         <input
+          {...fieldErrorAttributes(error, "password", "register-password", "register-password-hint")}
           autoComplete="new-password"
           id="register-password"
           maxLength="128"
@@ -188,8 +213,8 @@ export function RegisterPage() {
           type="password"
           value={values.password}
         />
-        <span className="input-hint">Use 8–128 characters.</span>
-        {fieldErrorFor(error, "password") ? <p className="field-error">{fieldErrorFor(error, "password")}</p> : null}
+        <span className="input-hint" id="register-password-hint">Use 8–128 characters.</span>
+        <FieldError error={error} field="password" inputId="register-password" />
         <button className="button button-primary account-submit" disabled={pending} type="submit">
           {pending ? "Creating account…" : "Create account"}
         </button>
@@ -231,6 +256,7 @@ export function ProfilePage() {
   const [saveError, setSaveError] = useState(null);
   const [pending, setPending] = useState(false);
   const [logoutPending, setLogoutPending] = useState(false);
+  const form = useInvalidFieldFocus(saveError);
 
   useEffect(() => {
     let active = true;
@@ -316,9 +342,10 @@ export function ProfilePage() {
         </p>
         <p className="profile-email">{user.email}</p>
         {loadError ? <p className="account-error" role="alert">{loadError}</p> : null}
-        <form className="account-form profile-form" onSubmit={handleSubmit}>
+        <form className="account-form profile-form" onSubmit={handleSubmit} ref={form}>
           <label htmlFor="profile-name">Name</label>
           <input
+            {...fieldErrorAttributes(saveError, "name", "profile-name")}
             autoComplete="name"
             id="profile-name"
             maxLength="80"
@@ -327,7 +354,7 @@ export function ProfilePage() {
             required
             value={values.name}
           />
-          {fieldErrorFor(saveError, "name") ? <p className="field-error">{fieldErrorFor(saveError, "name")}</p> : null}
+          <FieldError error={saveError} field="name" inputId="profile-name" />
 
           <label htmlFor="profile-goal">Primary goal</label>
           <select id="profile-goal" onChange={(event) => updateField("primaryGoal", event.target.value)} value={values.primaryGoal}>
@@ -343,7 +370,7 @@ export function ProfilePage() {
             {experienceLevels.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
 
-          <fieldset className="equipment-fieldset">
+          <fieldset aria-describedby="profile-equipment-hint" className="equipment-fieldset">
             <legend>Equipment preferences</legend>
             <div className="equipment-options">
               {equipmentOptions.map(([value, label]) => (
@@ -358,13 +385,14 @@ export function ProfilePage() {
                 </label>
               ))}
             </div>
-            <span className="input-hint">Leave all unchecked if you have no preference.</span>
+            <span className="input-hint" id="profile-equipment-hint">Leave all unchecked if you have no preference.</span>
           </fieldset>
 
           <div className="profile-number-grid">
             <label htmlFor="profile-age">
               Age
               <input
+                {...fieldErrorAttributes(saveError, "age", "profile-age")}
                 id="profile-age"
                 max="100"
                 min="16"
@@ -376,6 +404,7 @@ export function ProfilePage() {
             <label htmlFor="profile-height">
               Height (cm)
               <input
+                {...fieldErrorAttributes(saveError, "heightCm", "profile-height")}
                 id="profile-height"
                 max="250"
                 min="80"
@@ -388,6 +417,7 @@ export function ProfilePage() {
             <label htmlFor="profile-weight">
               Current weight (kg)
               <input
+                {...fieldErrorAttributes(saveError, "currentWeightKg", "profile-weight")}
                 id="profile-weight"
                 max="350"
                 min="20"
@@ -398,9 +428,9 @@ export function ProfilePage() {
               />
             </label>
           </div>
-          {fieldErrorFor(saveError, "age") ? <p className="field-error">{fieldErrorFor(saveError, "age")}</p> : null}
-          {fieldErrorFor(saveError, "heightCm") ? <p className="field-error">{fieldErrorFor(saveError, "heightCm")}</p> : null}
-          {fieldErrorFor(saveError, "currentWeightKg") ? <p className="field-error">{fieldErrorFor(saveError, "currentWeightKg")}</p> : null}
+          <FieldError error={saveError} field="age" inputId="profile-age" />
+          <FieldError error={saveError} field="heightCm" inputId="profile-height" />
+          <FieldError error={saveError} field="currentWeightKg" inputId="profile-weight" />
           {saveError ? <p className="account-error" role="alert">{getErrorMessage(saveError)}</p> : null}
           {saveMessage ? <p aria-live="polite" className="save-confirmation" role="status">{saveMessage}</p> : null}
           <button className="button button-primary account-submit" disabled={pending || Boolean(loadError)} type="submit">

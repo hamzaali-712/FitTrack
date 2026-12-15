@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
+  <title id="title">Face Pull concept illustration</title>
+  <desc id="description">Standing figure drawing the ends of a cable rope toward the face. Unreviewed concept art.</desc>
+  <style>
+    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .ground{stroke:#31515b;stroke-width:1.5}
+    .machine{stroke:#579499;stroke-width:3.5}
+    .far{stroke:#50a7ac;stroke-width:5}
+    .near{stroke:#9bd8df;stroke-width:6}
+    .body{stroke:#ede7e3;stroke-width:8}
+    .weight{stroke:#ffa62b;stroke-width:3}
+    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
+  </style>
+  <defs>
+    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
+      <stop stop-color="#25535b"/>
+      <stop offset="1" stop-color="#10252e"/>
+    </radialGradient>
+  </defs>
+  <rect width="240" height="156" fill="url(#halo)"/>
+  <path class="ground" d="M20 132H220"/>
+  <path class="machine" d="M173 130h17V35h-17v95 M135 50l38 2"/>
+  <path class="far" d="M98 90l-16 18-7 21h-8"/>
+  <path class="far" d="M98 63l-9-11 13-8"/>
+  <path class="body" d="M100 91l2-28"/>
+  <path class="near" d="M104 91l10 18 4 20h11"/>
+  <path class="near" d="M107 64l18-2-1-15"/>
+  <circle class="head" cx="102" cy="49" r="9"/>
+  <path class="weight" d="M103 44l32 6-11-3"/>
+</svg>
