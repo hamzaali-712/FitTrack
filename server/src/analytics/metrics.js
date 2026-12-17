@@ -44,5 +44,7 @@ export function completedDurationMinutes(session) {
   }
   const milliseconds = session.completedAt.getTime() - session.startedAt.getTime();
   if (!Number.isFinite(milliseconds) || milliseconds < 0) return null;
-  return Math.max(0, Math.round(milliseconds / 60000));
+  const elapsed = session.timer?.elapsedMs;
+  const duration = Number.isFinite(elapsed) ? Math.min(milliseconds, Math.max(0, elapsed)) : milliseconds;
+  return Math.round(duration / 60000);
 }

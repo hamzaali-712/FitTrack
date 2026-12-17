@@ -6,7 +6,7 @@ import ExerciseArt from "../components/ExerciseArt.jsx";
 import { randomUUID } from "../utils/randomUUID.js";
 import { startWorkout } from "../utils/startWorkout.js";
 
-function ApplicationHeader({ active = "" }) {
+export function ApplicationHeader({ active = "" }) {
   const { signOut, user } = useAuth();
   const navigate = useNavigate();
   const [logoutError, setLogoutError] = useState("");
@@ -275,6 +275,7 @@ export function PlanDetailPage() {
 }
 
 function PlanEditor({ planId }) {
+  const { user } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedExerciseId = searchParams.get("addExerciseId");
   const [plan, setPlan] = useState(null);
@@ -282,7 +283,7 @@ function PlanEditor({ planId }) {
   const [catalog, setCatalog] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [pendingAction, setPendingAction] = useState("");
   const [notice, setNotice] = useState("");
   const [pickerDayId, setPickerDayId] = useState(null);
   const [exerciseQuery, setExerciseQuery] = useState("");
@@ -291,9 +292,11 @@ function PlanEditor({ planId }) {
   const [activeWorkout, setActiveWorkout] = useState(false);
   const pickerSearch = useRef(null);
   const conflictHeading = useRef(null);
+  const actionLock = useRef(false);
   const reviewingConflict = Boolean(conflict);
   const navigate = useNavigate();
   const latestPlan = conflict?.latest;
+  const saving = Boolean(pendingAction);
   const editorLocked = saving || reviewingConflict;
 
   useEffect(() => {
@@ -368,6 +371,17 @@ function PlanEditor({ planId }) {
     }));
   }
 
+  function updateTarget(dayId, position, field, input) {
+    const value = input.value === "" ? null : input.valueAsNumber;
+    setPlan((current) => ({
+      ...current,
+      days: current.days.map((day) => day.id === dayId ? {
+        ...day,
+        exercises: day.exercises.map((entry) => entry.position === position ? { ...entry, [field]: value } : entry),
+      } : day),
+    }));
+  }
+
   function addExercise(dayId, exercise) {
     setPlan((current) => ({
       ...current,
@@ -409,52 +423,54 @@ function PlanEditor({ planId }) {
 
   async function savePlan() {
     if (!localFields.length) {
-      setError("");
       setNotice("Your plan is up to date.");
       return savedPlan;
     }
-    setSaving(true);
-    setError("");
-    setNotice("");
-    try {
-      const body = { version: savedPlan.version };
-      for (const field of localFields) {
-        body[field] = field === "days" ? daysForSave(plan.days, savedPlan.days) : plan[field];
-      }
-      const csrfToken = await getCsrfToken();
-      const result = await apiRequest(`/plans/${planId}`, {
-        method: "PATCH",
-        body,
-        csrfToken,
-      });
-      setPlan(result);
-      setSavedPlan(result);
-      setConflict(null);
-      setNotice("Plan saved successfully.");
-      return result;
-    } catch (requestError) {
-      if (requestError.code === "VERSION_CONFLICT") {
-        setConflict({ latest: null });
-        await loadLatestPlan();
-      } else {
-        setError(requestError.message || "We could not save this plan.");
-      }
-    } finally {
-      setSaving(false);
+    const body = { version: savedPlan.version };
+    for (const field of localFields) {
+      body[field] = field === "days" ? daysForSave(plan.days, savedPlan.days) : plan[field];
     }
-    return null;
+    const csrfToken = await getCsrfToken();
+    const result = await apiRequest(`/plans/${planId}`, { method: "PATCH", body, csrfToken });
+    setPlan(result);
+    setSavedPlan(result);
+    setConflict(null);
+    setNotice("Plan saved successfully.");
+    return result;
   }
 
   async function loadLatestPlan() {
-    setSaving(true);
-    setError("");
     try {
       const latest = await apiRequest(`/plans/${planId}`);
       setConflict({ latest });
     } catch {
       setError("We could not load the latest plan. Your draft is still here. Try again to compare versions.");
+    }
+  }
+
+  async function runAction(name, action) {
+    if (actionLock.current) return;
+    actionLock.current = true;
+    setPendingAction(name);
+    setError("");
+    setNotice("");
+    setActiveWorkout(false);
+    try {
+      await action();
+    } catch (requestError) {
+      if (requestError.code === "VERSION_CONFLICT") {
+        setConflict({ latest: null });
+        await loadLatestPlan();
+      } else {
+        setActiveWorkout(requestError.code === "ACTIVE_SESSION_EXISTS");
+        const detail = requestError.fieldErrors?.map(({ message }) => message).join(" ");
+        setError(requestError.code === "VALIDATION_ERROR" && detail
+          ? `${requestError.message} ${detail}`
+          : requestError.message || "We could not finish this action. Try again.");
+      }
     } finally {
-      setSaving(false);
+      actionLock.current = false;
+      setPendingAction("");
     }
   }
 
@@ -470,53 +486,40 @@ function PlanEditor({ planId }) {
     setNotice(keepDraft ? "Your draft is ready to review. Save the plan to keep your edits." : "Latest server plan loaded.");
   }
 
-  async function startDay(dayId) {
+  function startDay(dayId) {
     if (editorLocked) return;
     const dayIndex = plan.days.findIndex((day) => day.id === dayId);
-    const snapshot = localFields.length ? await savePlan() : savedPlan;
-    const day = snapshot?.days[dayIndex];
-    if (!day?.exercises.length) return;
-    setSaving(true);
-    setError("");
-    setActiveWorkout(false);
-    try {
-      const result = await startWorkout(planId, day.id);
+    return runAction(dayId, async () => {
+      const snapshot = localFields.length ? await savePlan() : savedPlan;
+      const result = await startWorkout(snapshot, snapshot.days[dayIndex].id, user.id);
       navigate(`/workout/${result.id}`);
-    } catch (requestError) {
-      setActiveWorkout(requestError.code === "ACTIVE_SESSION_EXISTS");
-      setError(requestError.message || "We could not start this workout.");
-    } finally {
-      setSaving(false);
-    }
+    });
   }
 
-  async function archivePlan() {
+  function archivePlan() {
     if (!window.confirm("Archive this plan? Its existing completed session history will remain available.")) {
       return;
     }
-    setSaving(true);
-    setError("");
-    try {
+    return runAction("archive", async () => {
       const csrfToken = await getCsrfToken();
       await apiRequest(`/plans/${planId}`, { method: "DELETE", csrfToken });
       navigate("/plans", { replace: true });
-    } catch (requestError) {
-      setError(requestError.message || "We could not archive this plan.");
-    } finally {
-      setSaving(false);
-    }
+    });
   }
 
   return (
     <main className="application-page">
       <ApplicationHeader active="plans" />
-      <section className="library-content">
+      <section className="library-content plan-editor">
         <Link className="text-link exercise-back-link" to="/plans">← Back to plans</Link>
         {loading ? (
           <p aria-live="polite" className="account-status">Loading plan…</p>
         ) : plan ? (
           <>
-            <h1>Edit workout plan</h1>
+            <div className="plan-editor-heading">
+              <h1>Edit workout plan</h1>
+              <p>Set your exercise order and targets. Starting a workout saves your edits first.</p>
+            </div>
             {error ? <p className="account-error" role="alert">{error}</p> : null}
             {activeWorkout ? <Link className="button button-secondary" to="/workout/active">Resume active workout</Link> : null}
             {notice ? <p className="account-status" role="status">{notice}</p> : null}
@@ -539,42 +542,44 @@ function PlanEditor({ planId }) {
                     </div>
                   </>
                 ) : (
-                  <button type="button" className="button button-secondary" disabled={saving} onClick={loadLatestPlan}>
+                  <button type="button" className="button button-secondary" disabled={saving} onClick={() => runAction("review", loadLatestPlan)}>
                     {saving ? "Loading latest plan…" : "Retry loading latest plan"}
                   </button>
                 )}
               </section>
             ) : null}
-            <div className="plan-detail-heading">
-              <label htmlFor="plan-detail-name">
-                Plan name
-                <input
+            <div className="plan-editor-settings">
+              <div className="plan-detail-heading">
+                <label htmlFor="plan-detail-name">
+                  Plan name
+                  <input
+                    disabled={editorLocked}
+                    id="plan-detail-name"
+                    maxLength="80"
+                    onChange={(event) => setPlan({ ...plan, name: event.target.value })}
+                    value={plan.name}
+                  />
+                </label>
+                <div className="plan-actions">
+                  <button className="button button-secondary" disabled={editorLocked} onClick={archivePlan} type="button">
+                    {pendingAction === "archive" ? "Archiving…" : "Archive"}
+                  </button>
+                  <button className="button button-secondary" disabled={editorLocked} onClick={() => runAction("save", savePlan)} type="button">
+                    {pendingAction === "save" ? "Saving…" : "Save plan"}
+                  </button>
+                </div>
+              </div>
+              <label className="plan-description-field" htmlFor="plan-detail-description">
+                Description
+                <textarea
                   disabled={editorLocked}
-                  id="plan-detail-name"
-                  maxLength="80"
-                  onChange={(event) => setPlan({ ...plan, name: event.target.value })}
-                  value={plan.name}
+                  id="plan-detail-description"
+                  maxLength="500"
+                  onChange={(event) => setPlan({ ...plan, description: event.target.value })}
+                  value={plan.description}
                 />
               </label>
-              <div className="plan-actions">
-                <button className="button button-secondary" disabled={editorLocked} onClick={archivePlan} type="button">
-                  Archive
-                </button>
-                <button className="button button-primary" disabled={editorLocked} onClick={savePlan} type="button">
-                  {saving ? "Saving…" : "Save plan"}
-                </button>
-              </div>
             </div>
-            <label className="plan-description-field" htmlFor="plan-detail-description">
-              Description
-              <textarea
-                disabled={editorLocked}
-                id="plan-detail-description"
-                maxLength="500"
-                onChange={(event) => setPlan({ ...plan, description: event.target.value })}
-                value={plan.description}
-              />
-            </label>
             <fieldset aria-label="Workout days" className="plan-days" disabled={editorLocked}>
               {plan.days.map((day) => (
                 <article className="plan-day" key={day.id}>
@@ -608,9 +613,10 @@ function PlanEditor({ planId }) {
                       onClick={() => startDay(day.id)}
                       type="button"
                     >
-                      {localFields.length ? "Save and start training" : "Start workout"}
+                      {pendingAction === day.id ? "Starting workout…" : "Start workout"}
                     </button>
                   </div>
+                  {day.exercises.length ? <p className="plan-day-summary">{day.exercises.length} {day.exercises.length === 1 ? "exercise" : "exercises"} · {day.exercises.reduce((total, entry) => total + (entry.targetSets ?? 0), 0)} planned sets</p> : null}
                   {pickerDayId === day.id ? (
                     <section
                       aria-label={`Choose exercises for ${day.label}`}
@@ -706,19 +712,9 @@ function PlanEditor({ planId }) {
                               <input
                                 min="1"
                                 max="12"
-                                onChange={(event) => setPlan((current) => ({
-                                  ...current,
-                                  days: current.days.map((item) => item.id === day.id
-                                    ? {
-                                        ...item,
-                                        exercises: item.exercises.map((candidate) => candidate.position === entry.position
-                                          ? { ...candidate, targetSets: Number(event.target.value) }
-                                          : candidate),
-                                      }
-                                    : item),
-                                }))}
+                                onChange={(event) => updateTarget(day.id, entry.position, "targetSets", event.target)}
                                 type="number"
-                                value={entry.targetSets}
+                                value={entry.targetSets ?? ""}
                               />
                             </label>
                             {exercise?.trackingType !== "duration" ? (
@@ -727,17 +723,7 @@ function PlanEditor({ planId }) {
                                 <input
                                   min="1"
                                   max="100"
-                                  onChange={(event) => setPlan((current) => ({
-                                    ...current,
-                                    days: current.days.map((item) => item.id === day.id
-                                      ? {
-                                          ...item,
-                                          exercises: item.exercises.map((candidate) => candidate.position === entry.position
-                                            ? { ...candidate, targetReps: Number(event.target.value) }
-                                            : candidate),
-                                        }
-                                      : item),
-                                  }))}
+                                  onChange={(event) => updateTarget(day.id, entry.position, "targetReps", event.target)}
                                   type="number"
                                   value={entry.targetReps ?? ""}
                                 />
@@ -748,17 +734,7 @@ function PlanEditor({ planId }) {
                                 <input
                                   min="1"
                                   max="7200"
-                                  onChange={(event) => setPlan((current) => ({
-                                    ...current,
-                                    days: current.days.map((item) => item.id === day.id
-                                      ? {
-                                          ...item,
-                                          exercises: item.exercises.map((candidate) => candidate.position === entry.position
-                                            ? { ...candidate, targetDurationSec: Number(event.target.value) }
-                                            : candidate),
-                                        }
-                                      : item),
-                                  }))}
+                                  onChange={(event) => updateTarget(day.id, entry.position, "targetDurationSec", event.target)}
                                   type="number"
                                   value={entry.targetDurationSec ?? ""}
                                 />
@@ -771,17 +747,7 @@ function PlanEditor({ planId }) {
                                   min="0"
                                   max="500"
                                   step="any"
-                                  onChange={(event) => setPlan((current) => ({
-                                    ...current,
-                                    days: current.days.map((item) => item.id === day.id
-                                      ? {
-                                          ...item,
-                                          exercises: item.exercises.map((candidate) => candidate.position === entry.position
-                                            ? { ...candidate, targetWeightKg: event.target.value === "" ? null : event.target.valueAsNumber }
-                                            : candidate),
-                                        }
-                                      : item),
-                                  }))}
+                                  onChange={(event) => updateTarget(day.id, entry.position, "targetWeightKg", event.target)}
                                   type="number"
                                   value={entry.targetWeightKg ?? ""}
                                 />

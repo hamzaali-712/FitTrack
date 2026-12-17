@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../auth/api.js";
+import { useAuth } from "../auth/AuthContext.jsx";
 import { startWorkout } from "../utils/startWorkout.js";
 
 export default function TodayTraining() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const startLock = useRef(false);
   const [plans, setPlans] = useState(null);
   const [selection, setSelection] = useState("");
   const [dayId, setDayId] = useState("");
@@ -50,17 +53,23 @@ export default function TodayTraining() {
   }, [planId, retry]);
 
   async function begin() {
-    if (!day || starting) return;
+    if (!day || startLock.current) return;
+    startLock.current = true;
     setStarting(true);
     setStartError("");
     setActiveWorkout(false);
     try {
-      const session = await startWorkout(planId, day.id);
+      const session = await startWorkout(plan, day.id, user.id);
       navigate(`/workout/${session.id}`);
     } catch (error) {
       setActiveWorkout(error.code === "ACTIVE_SESSION_EXISTS");
       setStartError(error.message || "Could not start this workout.");
+      if (error.code === "VERSION_CONFLICT") {
+        setPlan(null);
+        setRetry((value) => value + 1);
+      }
     } finally {
+      startLock.current = false;
       setStarting(false);
     }
   }
@@ -91,7 +100,11 @@ export default function TodayTraining() {
             </div>
             <div>
               <label htmlFor="today-training-day">Workout day</label>
-              <select disabled={starting || !day} id="today-training-day" onChange={(event) => setDayId(event.target.value)} value={day?.id ?? ""}>
+              <select disabled={starting || !day} id="today-training-day" onChange={(event) => {
+                setDayId(event.target.value);
+                setStartError("");
+                setActiveWorkout(false);
+              }} value={day?.id ?? ""}>
                 {!day ? <option value="">{days ? "No exercises yet" : "Loading days…"}</option> : null}
                 {days?.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
               </select>

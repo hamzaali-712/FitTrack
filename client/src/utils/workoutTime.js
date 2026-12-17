@@ -22,3 +22,25 @@ export function readCountdown(value, durationMs) {
     return initial;
   }
 }
+
+export function workoutElapsedMs(timer, serverNow) {
+  return timer.elapsedMs + (timer.runningSince ? Math.max(0, serverNow - Date.parse(timer.runningSince)) : 0);
+}
+
+export function readTargetPreference(userId) {
+  try {
+    const minutes = Number(localStorage.getItem(`fittrack-workout-target:${userId}`));
+    if (Number.isInteger(minutes) && minutes >= 60 && minutes <= 90) return minutes;
+  } catch {
+    // A new workout can still use the default when storage is unavailable.
+  }
+  return 60;
+}
+
+export function rememberTarget(userId, minutes) {
+  try {
+    localStorage.setItem(`fittrack-workout-target:${userId}`, String(minutes));
+  } catch {
+    // The current workout keeps its server-confirmed target.
+  }
+}

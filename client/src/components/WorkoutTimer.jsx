@@ -1,9 +1,25 @@
 import { useEffect, useState } from "react";
-import { apiRequest } from "../auth/api.js";
-import { countdownRemaining, formatClock, readCountdown } from "../utils/workoutTime.js";
-import ExerciseArt from "./ExerciseArt.jsx";
+import { countdownRemaining, formatClock, readCountdown, workoutElapsedMs } from "../utils/workoutTime.js";
 
-function Countdown({ durationSec, now, setNow, storageKey, timed }) {
+function useClock(running) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!running) return;
+    const tick = () => setNow(Date.now());
+    tick();
+    const interval = window.setInterval(tick, 250);
+    document.addEventListener("visibilitychange", tick);
+    window.addEventListener("pageshow", tick);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", tick);
+      window.removeEventListener("pageshow", tick);
+    };
+  }, [running]);
+  return [now, setNow];
+}
+
+export function WorkoutCountdown({ durationSec, storageKey, timed }) {
   const limitMs = durationSec * 1000;
   const [clock, setClock] = useState(() => {
     try {
@@ -12,16 +28,18 @@ function Countdown({ durationSec, now, setNow, storageKey, timed }) {
       return readCountdown(null, limitMs);
     }
   });
+  const [now, setNow] = useClock(clock.endsAt !== null);
   const remainingMs = countdownRemaining(clock, now, limitMs);
   const running = clock.endsAt !== null && remainingMs > 0;
   const complete = remainingMs === 0;
+  const label = timed ? "Set countdown" : "Rest countdown";
 
   function update(next) {
     setClock(next);
     try {
       sessionStorage.setItem(storageKey, JSON.stringify(next));
     } catch {
-      // The timer still works when browser storage is unavailable.
+      // The countdown can still run in memory.
     }
   }
 
@@ -29,119 +47,83 @@ function Countdown({ durationSec, now, setNow, storageKey, timed }) {
     const current = Date.now();
     const remaining = countdownRemaining(clock, current, limitMs);
     setNow(current);
-    update(running
+    update(clock.endsAt !== null && remaining > 0
       ? { endsAt: null, remainingMs: remaining }
       : { endsAt: current + (remaining || limitMs), remainingMs: remaining || limitMs });
   }
 
+  const action = running ? "Pause" : complete ? "Restart" : remainingMs < limitMs ? "Resume" : "Start";
   return (
-    <div className="workout-countdown">
-      <p id="workout-countdown-label">{timed ? "Set countdown" : "Rest countdown"}</p>
-      <div aria-labelledby="workout-countdown-label" className="workout-clock" role="timer">
-        {formatClock(Math.ceil(remainingMs / 1000))}
+    <section aria-labelledby="workout-countdown-label" className="workout-countdown">
+      <div>
+        <h3 id="workout-countdown-label">{label}</h3>
+        <div aria-labelledby="workout-countdown-label" className="workout-countdown-clock" role="timer">
+          {formatClock(Math.ceil(remainingMs / 1000))}
+        </div>
       </div>
       <div className="plan-actions">
-        <button className="button button-primary" onClick={toggle} type="button">
-          {running ? "Pause timer" : complete ? "Restart timer" : remainingMs < limitMs ? "Resume timer" : "Start timer"}
+        <button className="button button-secondary" onClick={toggle} type="button">
+          {action} {timed ? "set timer" : "rest timer"}
         </button>
         <button
           className="button button-secondary"
           disabled={!running && remainingMs === limitMs}
           onClick={() => update({ endsAt: null, remainingMs: limitMs })}
           type="button"
-        >Reset timer</button>
+        >Reset</button>
       </div>
-      <p className="workout-timer-status" role="status">
-        {complete ? "Time’s up." : running ? "Timer running." : remainingMs < limitMs ? "Timer paused." : ""}
+      <p className="workout-countdown-status" role="status">
+        {complete ? "Time’s up." : running ? "Running" : remainingMs < limitMs ? "Paused" : "Ready"}
       </p>
-    </div>
+    </section>
   );
 }
 
-export default function WorkoutTimer({ session, completedSets }) {
-  const [now, setNow] = useState(Date.now);
-  const selectionKey = `fittrack-current-exercise:${session.id}`;
-  const [selection, setSelection] = useState(() => {
-    try {
-      return sessionStorage.getItem(selectionKey) ?? "";
-    } catch {
-      return "";
-    }
-  });
-  const [reference, setReference] = useState(null);
-  const allSets = session.exercises.flatMap((exercise) => exercise.sets);
-  const remainingExercises = session.exercises.filter((exercise) => (
-    exercise.sets.some((set) => !completedSets.has(set.id))
-  ));
-  const exercise = session.exercises.find((item) => item.id === selection)
-    ?? remainingExercises[0]
-    ?? session.exercises[0];
-  const exerciseId = exercise?.exerciseId;
-  const nextSet = exercise?.sets.find((set) => !completedSets.has(set.id));
-  const timed = Boolean(exercise?.targetDurationSec && nextSet);
-  const durationSec = timed ? exercise.targetDurationSec : 60;
-  const storageKey = `fittrack-countdown:${session.id}:${timed ? nextSet.id : "rest"}`;
-  const elapsed = Math.max(0, Math.floor((now - Date.parse(session.startedAt)) / 1000));
+const TARGETS = Array.from({ length: 31 }, (_, index) => 60 + index);
 
-  useEffect(() => {
-    const tick = () => setNow(Date.now());
-    const interval = window.setInterval(tick, 250);
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      window.clearInterval(interval);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!exerciseId) return;
-    const controller = new AbortController();
-    apiRequest(`/exercises/${exerciseId}`, { signal: controller.signal })
-      .then((data) => {
-        if (!controller.signal.aborted) setReference({ id: exerciseId, data });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setReference({ id: exerciseId, data: null });
-      });
-    return () => controller.abort();
-  }, [exerciseId]);
-
-  function selectExercise(event) {
-    const id = event.target.value;
-    setSelection(id);
-    try {
-      sessionStorage.setItem(selectionKey, id);
-    } catch {
-      // Keep the selection in memory when browser storage is unavailable.
-    }
-  }
+export default function WorkoutTimer({ timer, completed, total, busy, onChange }) {
+  const running = Boolean(timer.runningSince);
+  const [now] = useClock(running);
+  const elapsed = workoutElapsedMs(timer, timer.serverNow + Math.max(0, now - timer.receivedAt));
+  const targetMs = timer.targetMinutes * 60_000;
+  const remaining = Math.max(0, targetMs - elapsed);
+  const targetPercent = Math.min(100, (elapsed / targetMs) * 100);
 
   return (
     <section aria-labelledby="workout-timer-title" className="workout-timer">
-      <div className="workout-timer-main">
-        <div className="workout-timer-heading">
-          <h2 id="workout-timer-title">Workout timer</h2>
-          <span>{formatClock(elapsed)} elapsed</span>
-        </div>
-        <p>{allSets.filter((set) => completedSets.has(set.id)).length} of {allSets.length} sets saved as complete</p>
-        {exercise ? (
-          <div className="workout-current">
-            <div className="workout-current-field">
-              <label htmlFor="workout-current-exercise">Current exercise</label>
-              <select id="workout-current-exercise" onChange={selectExercise} value={exercise.id}>
-                {session.exercises.map((item) => <option key={item.id} value={item.id}>{item.nameSnapshot}</option>)}
-              </select>
-            </div>
-            <a className="text-link" href={`#workout-exercise-${exercise.id}`}>
-              {nextSet ? `Log set ${nextSet.position + 1} of ${exercise.sets.length}` : "View completed sets"}
-            </a>
-          </div>
-        ) : null}
-        <Countdown durationSec={durationSec} key={storageKey} now={now} setNow={setNow} storageKey={storageKey} timed={timed} />
+      <div className="workout-timer-heading">
+        <h2 id="workout-timer-title">Workout timer</h2>
+        <span className="workout-clock-state" role="status">{running ? "Running" : "Paused"}</span>
       </div>
-      {reference?.id === exerciseId && reference?.data ? (
-        <ExerciseArt exercise={reference.data} key={exerciseId} variant="detail" />
-      ) : null}
+      <div className="workout-dial" style={{ "--workout-time-progress": `${targetPercent}%` }}>
+        <div className="workout-dial-face">
+          <span id="workout-remaining-label">Target remaining</span>
+          <div aria-labelledby="workout-remaining-label" className="workout-clock" role="timer">
+            {formatClock(Math.ceil(remaining / 1000))}
+          </div>
+          <span>{remaining === 0 ? "Target reached" : `of ${timer.targetMinutes} min`}</span>
+        </div>
+      </div>
+      <div className="workout-timer-controls">
+        <div className="workout-elapsed">
+          <span id="workout-elapsed-label">Elapsed</span>
+          <strong aria-labelledby="workout-elapsed-label" role="timer">{formatClock(Math.floor(elapsed / 1000))}</strong>
+        </div>
+        <label>
+          Daily target
+          <select disabled={busy} onChange={(event) => onChange({ targetMinutes: Number(event.target.value) })} value={timer.targetMinutes}>
+            {TARGETS.map((minutes) => <option key={minutes} value={minutes}>{minutes} min</option>)}
+          </select>
+        </label>
+        <button className="button workout-pause" disabled={busy} onClick={() => onChange({ paused: running })} type="button">
+          {running ? "Pause workout" : "Resume workout"}
+        </button>
+      </div>
+      <div className="workout-progress">
+        <label htmlFor="workout-set-progress">Sets completed</label>
+        <span>{completed} / {total}</span>
+        <progress id="workout-set-progress" max={total} value={completed} />
+      </div>
     </section>
   );
 }

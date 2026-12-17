@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { MAX_TARGET_MINUTES, MIN_TARGET_MINUTES } from "../workout/timer.js";
 
 const performedSetSchema = new mongoose.Schema(
   {
@@ -15,6 +16,7 @@ const snapshotExerciseSchema = new mongoose.Schema(
   {
     exerciseId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: "Exercise" },
     nameSnapshot: { type: String, required: true, trim: true, maxlength: 100 },
+    slugSnapshot: { type: String, default: null },
     trackingType: {
       type: String,
       required: true,
@@ -35,6 +37,7 @@ const workoutSessionSchema = new mongoose.Schema(
     userId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: "User", index: true },
     sourcePlanId: { type: mongoose.Schema.Types.ObjectId, required: true, ref: "WorkoutPlan" },
     sourceDayId: { type: mongoose.Schema.Types.ObjectId, required: true },
+    sourcePlanVersion: { type: Number, default: null, min: 1 },
     planNameSnapshot: { type: String, required: true, trim: true, maxlength: 80 },
     dayLabelSnapshot: { type: String, required: true, trim: true, maxlength: 50 },
     status: {
@@ -46,6 +49,14 @@ const workoutSessionSchema = new mongoose.Schema(
     startedAt: { type: Date, required: true, default: Date.now },
     completedAt: { type: Date, default: null },
     abandonedAt: { type: Date, default: null },
+    timer: {
+      type: new mongoose.Schema({
+        targetMinutes: { type: Number, required: true, min: MIN_TARGET_MINUTES, max: MAX_TARGET_MINUTES },
+        elapsedMs: { type: Number, required: true, min: 0 },
+        runningSince: { type: Date, default: null },
+      }, { _id: false, strict: "throw" }),
+      default: null,
+    },
     version: { type: Number, required: true, default: 1, min: 1 },
     exercises: { type: [snapshotExerciseSchema], default: [] },
   },

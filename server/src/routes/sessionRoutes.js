@@ -1,12 +1,14 @@
 import { createHash } from "node:crypto";
 import { Router } from "express";
 import mongoose from "mongoose";
+import { completedDurationMinutes } from "../analytics/metrics.js";
 import { createAuthMiddleware } from "../auth/middleware.js";
 import { ApiError } from "../errors/ApiError.js";
 import { Exercise } from "../models/Exercise.js";
 import { IdempotencyRecord } from "../models/IdempotencyRecord.js";
 import { WorkoutPlan } from "../models/WorkoutPlan.js";
 import { WorkoutSession } from "../models/WorkoutSession.js";
+import { MAX_TARGET_MINUTES, MIN_TARGET_MINUTES, sessionTimer, stopTimer } from "../workout/timer.js";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -29,8 +31,22 @@ function integerValue(value, field, minimum, maximum) {
 }
 
 function durationMinutes(session) {
-  if (!session.completedAt || !session.startedAt) return null;
-  return Math.max(0, Math.round((session.completedAt.getTime() - session.startedAt.getTime()) / 60000));
+  return completedDurationMinutes(session) ?? 0;
+}
+
+function timerResponse(session) {
+  const { targetMinutes, elapsedMs, runningSince } = sessionTimer(session);
+  return { targetMinutes, elapsedMs, runningSince: runningSince?.toISOString() ?? null, serverNow: Date.now() };
+}
+
+function validTarget(value) {
+  return Number.isInteger(value) && value >= MIN_TARGET_MINUTES && value <= MAX_TARGET_MINUTES;
+}
+
+function activeSessionConflict(active) {
+  return new ApiError(409, "ACTIVE_SESSION_EXISTS", "A workout is already active.", {
+    fieldErrors: active ? [{ field: "activeSessionId", message: active._id.toString() }] : [],
+  });
 }
 
 function toFullSession(session) {
@@ -39,12 +55,14 @@ function toFullSession(session) {
     status: session.status,
     sourcePlanId: session.sourcePlanId.toString(),
     sourceDayId: session.sourceDayId.toString(),
+    sourcePlanVersion: session.sourcePlanVersion ?? null,
     planNameSnapshot: session.planNameSnapshot,
     dayLabelSnapshot: session.dayLabelSnapshot,
     startedAt: session.startedAt.toISOString(),
     completedAt: session.completedAt?.toISOString() ?? null,
     abandonedAt: session.abandonedAt?.toISOString() ?? null,
     ...(session.status === "completed" ? { durationMinutes: durationMinutes(session) } : {}),
+    ...(session.status === "in_progress" ? { timer: timerResponse(session) } : {}),
     version: session.version,
     exercises: session.exercises
       .sort((a, b) => a.position - b.position)
@@ -52,6 +70,7 @@ function toFullSession(session) {
         id: exercise._id.toString(),
         exerciseId: exercise.exerciseId.toString(),
         nameSnapshot: exercise.nameSnapshot,
+        slugSnapshot: exercise.slugSnapshot ?? null,
         trackingType: exercise.trackingType,
         position: exercise.position,
         targetSets: exercise.targetSets,
@@ -171,45 +190,42 @@ export function createSessionRouter(config) {
     if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
       throw new ApiError(422, "VALIDATION_ERROR", "The session start payload is invalid.");
     }
-    if (Object.keys(req.body).some((keyName) => !["planId", "dayId"].includes(keyName))) {
+    if (Object.keys(req.body).some((keyName) => !["planId", "dayId", "planVersion", "targetMinutes"].includes(keyName))) {
       throw new ApiError(422, "VALIDATION_ERROR", "The session start payload contains unsupported fields.");
     }
     if (!/^[a-f\d]{24}$/i.test(req.body.planId) || !/^[a-f\d]{24}$/i.test(req.body.dayId)) {
       throw new ApiError(404, "RESOURCE_NOT_FOUND", "The requested plan or day was not found.");
     }
-    const canonical = JSON.stringify({
-      planId: req.body.planId,
-      dayId: req.body.dayId,
-    });
+    const { planId, dayId, planVersion, targetMinutes } = req.body;
+    if (planVersion !== undefined && (!Number.isSafeInteger(planVersion) || planVersion < 1)) {
+      throw new ApiError(422, "VALIDATION_ERROR", "The plan version must be a positive integer.");
+    }
+    if (targetMinutes !== undefined && !validTarget(targetMinutes)) {
+      throw new ApiError(422, "VALIDATION_ERROR", "The workout target must be 60 to 90 minutes.");
+    }
+    const canonical = JSON.stringify({ planId, dayId, planVersion, targetMinutes });
     const payloadHash = createHash("sha256").update(canonical).digest("hex");
 
     const session = await mongoose.startSession();
+    let replay;
+    const replayFilter = { userId: req.authUserId, method: "POST", routeKey: "sessions", key };
+    const activeFilter = { userId: req.authUserId, status: "in_progress" };
+    function checkReplay(record) {
+      if (record.payloadHash !== payloadHash) {
+        throw new ApiError(409, "IDEMPOTENCY_KEY_REUSED", "This idempotency key is already used for a different request.");
+      }
+      replay = record;
+    }
     try {
-      let replay;
       await session.withTransaction(async () => {
-        const existingKey = await IdempotencyRecord.findOne({
-          userId: req.authUserId,
-          method: "POST",
-          routeKey: "sessions",
-          key,
-        }).session(session);
+        const existingKey = await IdempotencyRecord.findOne(replayFilter).session(session);
         if (existingKey) {
-          if (existingKey.payloadHash !== payloadHash) {
-            throw new ApiError(409, "IDEMPOTENCY_KEY_REUSED", "This idempotency key is already used for a different request.");
-          }
-          replay = existingKey;
+          checkReplay(existingKey);
           return;
         }
 
-        const activeSession = await WorkoutSession.findOne({
-          userId: req.authUserId,
-          status: "in_progress",
-        }).session(session).lean();
-        if (activeSession) {
-          throw new ApiError(409, "ACTIVE_SESSION_EXISTS", "A workout is already active.", {
-            fieldErrors: [{ field: "activeSessionId", message: activeSession._id.toString() }],
-          });
-        }
+        const activeSession = await WorkoutSession.findOne(activeFilter).session(session).lean();
+        if (activeSession) throw activeSessionConflict(activeSession);
 
         const plan = await WorkoutPlan.findOne({
           _id: req.body.planId,
@@ -225,6 +241,9 @@ export function createSessionRouter(config) {
             throw new ApiError(409, "PLAN_ARCHIVED", "The source plan is archived.");
           }
           throw new ApiError(404, "RESOURCE_NOT_FOUND", "The requested plan or day was not found.");
+        }
+        if (planVersion !== undefined && plan.version !== planVersion) {
+          throw new ApiError(409, "VERSION_CONFLICT", "This plan changed. Review the latest plan before starting.");
         }
         const day = plan.days.find((candidate) => candidate._id.toString() === req.body.dayId);
         if (!day) throw new ApiError(404, "RESOURCE_NOT_FOUND", "The requested plan or day was not found.");
@@ -251,6 +270,7 @@ export function createSessionRouter(config) {
             return {
               exerciseId: entry.exerciseId,
               nameSnapshot: catalogExercise.name,
+              slugSnapshot: catalogExercise.slug,
               trackingType: catalogExercise.trackingType,
               position: entry.position,
               targetSets: entry.targetSets,
@@ -267,33 +287,22 @@ export function createSessionRouter(config) {
             };
           });
 
-        let created;
-        try {
-          created = await WorkoutSession.create([{
-            userId: req.authUserId,
-            sourcePlanId: plan._id,
-            sourceDayId: day._id,
-            planNameSnapshot: plan.name,
-            dayLabelSnapshot: day.label,
-            status: "in_progress",
-            startedAt: new Date(),
-            completedAt: null,
-            abandonedAt: null,
-            version: 1,
-            exercises: snapshotExercises,
-          }], { session }).then((documents) => documents[0]);
-        } catch (error) {
-          if (error?.code === 11000) {
-            const active = await WorkoutSession.findOne({
-              userId: req.authUserId,
-              status: "in_progress",
-            }).session(session).lean();
-            throw new ApiError(409, "ACTIVE_SESSION_EXISTS", "A workout is already active.", {
-              fieldErrors: active ? [{ field: "activeSessionId", message: active._id.toString() }] : [],
-            });
-          }
-          throw error;
-        }
+        const startedAt = new Date();
+        const [created] = await WorkoutSession.create([{
+          userId: req.authUserId,
+          sourcePlanId: plan._id,
+          sourceDayId: day._id,
+          sourcePlanVersion: plan.version,
+          planNameSnapshot: plan.name,
+          dayLabelSnapshot: day.label,
+          status: "in_progress",
+          startedAt,
+          timer: { targetMinutes: targetMinutes ?? MIN_TARGET_MINUTES, elapsedMs: 0, runningSince: startedAt },
+          completedAt: null,
+          abandonedAt: null,
+          version: 1,
+          exercises: snapshotExercises,
+        }], { session });
 
         const responseBody = { data: toFullSession(created) };
         await IdempotencyRecord.create([{
@@ -310,11 +319,17 @@ export function createSessionRouter(config) {
         replay = { statusCode: 201, responseBody };
         res.setHeader("Location", `/api/v1/sessions/${created._id.toString()}`);
       });
-      res.setHeader("Cache-Control", "private, no-store");
-      res.status(replay.statusCode).json(replay.responseBody);
+    } catch (error) {
+      if (error?.code !== 11000) throw error;
+      // A duplicate key aborts the transaction. Resolve the winner outside its snapshot.
+      const existingKey = await IdempotencyRecord.findOne(replayFilter);
+      if (existingKey) checkReplay(existingKey);
+      else throw activeSessionConflict(await WorkoutSession.findOne(activeFilter).lean());
     } finally {
       await session.endSession();
     }
+    res.setHeader("Cache-Control", "private, no-store");
+    res.status(replay.statusCode).json(replay.responseBody);
   });
 
   router.get("/active", requireSession, async (req, res) => {
@@ -383,6 +398,41 @@ export function createSessionRouter(config) {
     if (!session) invalidId();
     res.setHeader("Cache-Control", "private, no-store");
     res.status(200).json({ data: toFullSession(session) });
+  });
+
+  router.patch("/:sessionId/timer", requireSession, requireCsrf, async (req, res) => {
+    if (!/^[a-f\d]{24}$/i.test(req.params.sessionId)) invalidId();
+    const { version, paused, targetMinutes } = req.body ?? {};
+    if (!Number.isSafeInteger(version) || version < 1 ||
+        Object.keys(req.body).some((key) => !["version", "paused", "targetMinutes"].includes(key)) ||
+        (paused === undefined) === (targetMinutes === undefined) ||
+        (paused !== undefined && typeof paused !== "boolean") ||
+        (targetMinutes !== undefined && !validTarget(targetMinutes))) {
+      throw new ApiError(422, "VALIDATION_ERROR", "Provide a session version and either a pause state or a 60 to 90 minute target.");
+    }
+    const filter = { _id: req.params.sessionId, userId: req.authUserId };
+    const current = await WorkoutSession.findOne(filter).lean();
+    if (!current) invalidId();
+    if (current.status !== "in_progress") {
+      throw new ApiError(409, "INVALID_SESSION_STATE", "The session is no longer in progress.");
+    }
+    if (current.version !== version) throw new ApiError(409, "VERSION_CONFLICT", "The session has changed.");
+
+    const now = new Date();
+    const previous = sessionTimer(current);
+    let timer;
+    if (targetMinutes !== undefined) timer = { ...previous, targetMinutes };
+    else if (paused) timer = stopTimer(current, now);
+    else timer = { ...previous, runningSince: previous.runningSince ?? now };
+
+    const updated = await WorkoutSession.findOneAndUpdate(
+      { ...filter, status: "in_progress", version },
+      { $set: { timer }, $inc: { version: 1 } },
+      { returnDocument: "after" },
+    );
+    if (!updated) throw new ApiError(409, "VERSION_CONFLICT", "The session has changed.");
+    res.setHeader("Cache-Control", "private, no-store");
+    res.json({ data: { version: updated.version, timer: timerResponse(updated) } });
   });
 
   router.patch("/:sessionId/sets/:setId", requireSession, requireCsrf, async (req, res) => {
@@ -499,7 +549,7 @@ export function createSessionRouter(config) {
         status: "in_progress",
         version: req.body.version,
       },
-      { $set: { status: "completed", completedAt }, $inc: { version: 1 } },
+      { $set: { status: "completed", completedAt, timer: stopTimer(session, completedAt) }, $inc: { version: 1 } },
       { returnDocument: "after" },
     );
     if (!updated) {
@@ -540,7 +590,7 @@ export function createSessionRouter(config) {
         status: "in_progress",
         version: req.body.version,
       },
-      { $set: { status: "abandoned", abandonedAt }, $inc: { version: 1 } },
+      { $set: { status: "abandoned", abandonedAt, timer: stopTimer(session, abandonedAt) }, $inc: { version: 1 } },
       { returnDocument: "after" },
     );
     if (!updated) {
