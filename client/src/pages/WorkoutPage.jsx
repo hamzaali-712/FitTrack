@@ -1,301 +1,303 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { getCsrfToken, apiRequest } from "../auth/api.js";
+import { apiRequest, getCsrfToken } from "../auth/api.js";
 import { useAuth } from "../auth/AuthContext.jsx";
+import WorkoutExercise, { prescription } from "../components/WorkoutExercise.jsx";
 import WorkoutTimer from "../components/WorkoutTimer.jsx";
+import { rememberTarget } from "../utils/workoutTime.js";
+import { ApplicationHeader } from "./PlanPages.jsx";
 
-function confirmedSetIds(session) {
-  return new Set(session.exercises.flatMap(({ sets }) => sets.filter(({ completed }) => completed).map(({ id }) => id)));
+function withClockAnchor(session) {
+  return session.timer ? { ...session, timer: { ...session.timer, receivedAt: Date.now() } } : session;
 }
 
-function WorkoutHeader() {
-  const { signOut, user } = useAuth();
-  const navigate = useNavigate();
-
-  async function handleSignOut() {
-    await signOut();
-    navigate("/login", { replace: true });
+function selectedExercise(sessionId) {
+  try {
+    return sessionStorage.getItem(`fittrack-current-exercise:${sessionId}`);
+  } catch {
+    return null;
   }
+}
 
-  return (
-    <header className="application-header">
-      <Link aria-label="FitTrack home" className="wordmark" to="/">
-        <span aria-hidden="true" className="wordmark-mark"><span /><span /><span /></span>
-        <span>FitTrack</span>
-      </Link>
-      <nav aria-label="Workout navigation" className="application-nav">
-        <Link to="/plans">Plans</Link>
-        <Link to="/exercises">Exercise library</Link>
-        <Link to="/history">History</Link>
-        <span className="application-user">{user.name}</span>
-        <button className="button button-secondary" onClick={handleSignOut} type="button">
-          Sign out
-        </button>
-      </nav>
-    </header>
-  );
+function numericValue(value) {
+  return value == null || value === "" ? null : Number(value);
 }
 
 export function WorkoutPage() {
   const { sessionId } = useParams();
+  return <WorkoutSession key={sessionId} sessionId={sessionId} />;
+}
+
+function WorkoutSession({ sessionId }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [retry, setRetry] = useState(0);
   const [error, setError] = useState("");
-  const [saveStatus, setSaveStatus] = useState({});
-  const [completedSets, setCompletedSets] = useState(() => new Set());
+  const [notice, setNotice] = useState("");
+  const [pending, setPending] = useState(false);
+  const [mustRefresh, setMustRefresh] = useState(false);
+  const [drafts, setDrafts] = useState({});
+  const [selection, setSelection] = useState(() => selectedExercise(sessionId));
+  const mutation = useRef(false);
   const workoutHeading = useRef(null);
-  const previousStatus = useRef(null);
-  const status = session?.status;
+  const exerciseHeading = useRef(null);
+  const moveFocus = useRef(false);
+  const readOnly = session?.status !== "in_progress";
+  const exercises = session?.exercises ?? [];
+  const sets = exercises.flatMap((item) => item.sets);
+  const complete = sets.filter((set) => set.completed).length;
+  const exercise = exercises.find((item) => item.id === selection)
+    ?? exercises.find((item) => item.sets.some((set) => !set.completed))
+    ?? exercises[0];
+  const index = exercises.indexOf(exercise);
+  const busy = pending || mustRefresh;
 
   useEffect(() => {
-    if (previousStatus.current === "in_progress" && (status === "completed" || status === "abandoned")) {
-      workoutHeading.current?.focus();
-    }
-    previousStatus.current = status;
-  }, [status]);
+    const controller = new AbortController();
+    apiRequest(`/sessions/${sessionId}`, { signal: controller.signal })
+      .then((result) => {
+        if (controller.signal.aborted) return;
+        if (!result) setError("No active workout is in progress.");
+        else if (sessionId === "active") navigate(`/workout/${result.id}`, { replace: true });
+        else setSession(withClockAnchor(result));
+      })
+      .catch((requestError) => {
+        if (!controller.signal.aborted) setError(requestError.message || "We could not load this workout.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [navigate, retry, sessionId]);
 
-  async function loadSession() {
-    setLoading(true);
-    setError("");
+  useEffect(() => {
+    if (session?.id) workoutHeading.current?.focus({ preventScroll: true });
+  }, [session?.id, session?.status]);
+
+  useEffect(() => {
+    if (moveFocus.current) {
+      exerciseHeading.current?.focus();
+      moveFocus.current = false;
+    }
+  }, [exercise?.id]);
+
+  function selectExercise(id, focusHeading = false) {
+    if (id === exercise?.id) {
+      if (focusHeading) exerciseHeading.current?.focus();
+    } else {
+      moveFocus.current = focusHeading;
+    }
+    setSelection(id);
     try {
-      const result = sessionId === "active"
-        ? await apiRequest("/sessions/active")
-        : await apiRequest(`/sessions/${sessionId}`);
-      if (!result) {
-        setError("No active workout is in progress.");
-        setLoading(false);
-        return;
-      }
-      if (sessionId === "active") {
-        navigate(`/workout/${result.id}`, { replace: true });
-      }
-      setSession(result);
-      setCompletedSets(confirmedSetIds(result));
-    } catch (requestError) {
-      setError(requestError.message || "We could not load this workout.");
-    } finally {
-      setLoading(false);
+      sessionStorage.setItem(`fittrack-current-exercise:${sessionId}`, id);
+    } catch {
+      // The selection can still be changed in memory.
     }
   }
 
-  useEffect(() => {
-    loadSession();
-  }, [sessionId]);
-
-  function updateSet(exerciseId, setId, changes) {
-    setSession((current) => ({
-      ...current,
-      exercises: current.exercises.map((exercise) =>
-        exercise.id === exerciseId
-          ? {
-              ...exercise,
-              sets: exercise.sets.map((set) =>
-                set.id === setId ? { ...set, ...changes } : set,
-              ),
-            }
-          : exercise,
-      ),
-    }));
+  function editSet(id, changes) {
+    setDrafts((current) => ({ ...current, [id]: { ...current[id], ...changes } }));
   }
 
-  async function saveSet(exercise, set) {
-    setSaveStatus((current) => ({ ...current, [set.id]: "saving" }));
+  function clearDraft(id) {
+    setDrafts((current) => {
+      const next = { ...current };
+      delete next[id];
+      return next;
+    });
+  }
+
+  async function refreshConfirmed() {
+    const latest = await apiRequest(`/sessions/${sessionId}`);
+    setSession(withClockAnchor(latest));
+    setMustRefresh(false);
+    return latest;
+  }
+
+  async function syncWorkout() {
+    if (mutation.current) return;
+    mutation.current = true;
+    setPending(true);
+    try {
+      await refreshConfirmed();
+      setError("");
+      setNotice("Workout synced. Review any unsaved set edits before saving.");
+    } catch {
+      setError("We could not sync the workout. Try again when your connection is available.");
+    } finally {
+      mutation.current = false;
+      setPending(false);
+    }
+  }
+
+  async function mutate(path, method, changes, apply, reconcile) {
+    if (mutation.current || readOnly || mustRefresh) return;
+    mutation.current = true;
+    setPending(true);
     setError("");
+    setNotice("");
     try {
       const csrfToken = await getCsrfToken();
-      const result = await apiRequest(`/sessions/${sessionId}/sets/${set.id}`, {
-        method: "PATCH",
-        csrfToken,
-        body: {
-          version: session.version,
-          reps: set.reps,
-          weightKg: set.weightKg,
-          durationSec: set.durationSec,
-          completed: set.completed,
-        },
+      const result = await apiRequest(`/sessions/${sessionId}/${path}`, {
+        method, csrfToken, body: { ...changes, version: session.version },
       });
-      setSession((current) => ({ ...current, version: result.version }));
-      setCompletedSets((current) => {
-        const next = new Set(current);
-        if (result.set.completed) next.add(set.id);
-        else next.delete(set.id);
-        return next;
-      });
-      setSaveStatus((current) => ({ ...current, [set.id]: "saved" }));
+      apply(result);
     } catch (requestError) {
-      if (requestError.status === 409) {
-        setSaveStatus((current) => ({ ...current, [set.id]: "conflict" }));
+      if (requestError.status === 409 || !requestError.status || requestError.status >= 500) {
         try {
-          const refreshed = await apiRequest(`/sessions/${sessionId}`);
-          setSession(refreshed);
-          setCompletedSets(confirmedSetIds(refreshed));
-          setError("The workout changed in another tab. Refetched the confirmed server values.");
+          const latest = await refreshConfirmed();
+          if (!reconcile?.(latest)) {
+            setError(requestError.status === 409
+              ? "This workout changed in another tab. Review the current values and try again."
+              : `${requestError.message || "The update could not be confirmed."} Workout synced. Try again.`);
+          }
         } catch {
-          setError("We could not reconcile this workout. Reload before retrying.");
+          setMustRefresh(true);
+          setError("We could not confirm this update. Sync the workout before trying again.");
         }
       } else {
-        setSaveStatus((current) => ({ ...current, [set.id]: "uncertain" }));
-        setError(requestError.message || "The set save was not confirmed.");
+        const detail = requestError.fieldErrors?.map(({ message }) => message).join(" ");
+        setError(detail || requestError.message || "We could not save this change.");
+      }
+    } finally {
+      mutation.current = false;
+      setPending(false);
+    }
+  }
+
+  function saveSet(item, saved, draft) {
+    if (mutation.current || readOnly || mustRefresh) return;
+    selectExercise(item.id);
+    const changes = {
+      reps: numericValue(draft.reps),
+      weightKg: numericValue(draft.weightKg),
+      durationSec: numericValue(draft.durationSec),
+      completed: draft.completed,
+    };
+    function confirmSave() {
+      clearDraft(saved.id);
+      setNotice(`${item.nameSnapshot}, set ${saved.position + 1} saved.`);
+    }
+    return mutate(`sets/${saved.id}`, "PATCH", changes, ({ set, version }) => {
+      setSession((current) => ({
+        ...current,
+        version,
+        exercises: current.exercises.map((candidate) => candidate.id === item.id ? {
+          ...candidate,
+          sets: candidate.sets.map((entry) => entry.id === set.id ? set : entry),
+        } : candidate),
+      }));
+      confirmSave();
+    }, (latest) => {
+      const confirmed = latest.exercises.find(({ id }) => id === item.id)?.sets.find(({ id }) => id === saved.id);
+      if (!confirmed || !Object.entries(changes).every(([key, value]) => confirmed[key] === value)) return false;
+      confirmSave();
+      return true;
+    });
+  }
+
+  function changeTimer(changes) {
+    function confirmTarget() {
+      if (changes.targetMinutes !== undefined) {
+        rememberTarget(user.id, changes.targetMinutes);
+        setNotice(`Daily target set to ${changes.targetMinutes} minutes.`);
       }
     }
+    return mutate("timer", "PATCH", changes, (result) => {
+      setSession((current) => withClockAnchor({ ...current, ...result }));
+      confirmTarget();
+    }, (latest) => {
+      if (!latest.timer) return false;
+      const matched = changes.paused === undefined
+        ? latest.timer.targetMinutes === changes.targetMinutes
+        : changes.paused === !latest.timer.runningSince;
+      if (matched) confirmTarget();
+      return matched;
+    });
   }
 
-  async function finishWorkout() {
-    setError("");
-    try {
-      const csrfToken = await getCsrfToken();
-      const result = await apiRequest(`/sessions/${sessionId}/complete`, {
-        method: "POST",
-        csrfToken,
-        body: { version: session.version },
-      });
-      setSession((current) => ({ ...current, ...result }));
-    } catch (requestError) {
-      setError(requestError.message || "We could not finish this workout.");
-    }
-  }
-
-  async function abandonWorkout() {
-    if (!window.confirm("Abandon this workout? Performed sets will remain in the read-only abandoned record.")) {
-      return;
-    }
-    try {
-      const csrfToken = await getCsrfToken();
-      const result = await apiRequest(`/sessions/${sessionId}/abandon`, {
-        method: "POST",
-        csrfToken,
-        body: { version: session.version },
-      });
-      setSession((current) => ({ ...current, ...result }));
-    } catch (requestError) {
-      setError(requestError.message || "We could not abandon this workout.");
-    }
+  function finish(action) {
+    const abandoning = action === "abandon";
+    const status = abandoning ? "abandoned" : "completed";
+    const hasDrafts = Object.keys(drafts).length > 0;
+    if (abandoning && !window.confirm("Abandon this workout? Saved sets will remain in the abandoned record.")) return;
+    if (!abandoning && hasDrafts && !window.confirm("Complete this workout with only the sets you’ve saved? Unsaved edits will be discarded.")) return;
+    return mutate(action, "POST", {}, (result) => {
+      setSession((current) => ({ ...current, ...result, timer: undefined }));
+    }, (latest) => latest.status === status);
   }
 
   return (
     <main className="application-page">
-      <WorkoutHeader />
+      <ApplicationHeader />
       <section className="library-content workout-page">
-        <Link className="text-link exercise-back-link" to="/plans">← Back to plans</Link>
-        {loading ? (
-          <p aria-live="polite" className="account-status">Loading workout…</p>
-        ) : error ? (
-          <p className="account-error" role="alert">{error}</p>
-        ) : null}
+        <Link className="text-link exercise-back-link" to={session ? `/plans/${session.sourcePlanId}` : "/plans"}>
+          {session ? "← Back to workout plan" : "← Back to plans"}
+        </Link>
+        {loading ? <p className="account-status" role="status">Loading workout…</p> : null}
         {session ? (
-          <>
-            <div className="workout-heading">
-              <div>
-                <p className="eyebrow" role="status">{session.status.replaceAll("_", " ")}</p>
-                <h1 ref={workoutHeading} tabIndex={-1}>{session.planNameSnapshot}</h1>
-                <p>{session.dayLabelSnapshot}</p>
+          <header className="workout-heading">
+            <div>
+              <p className="eyebrow">{readOnly ? `Workout ${session.status}` : "Workout in progress"}</p>
+              <h1 ref={workoutHeading} tabIndex={-1}>{session.planNameSnapshot}</h1>
+              <p>{session.dayLabelSnapshot} · {exercises.length} {exercises.length === 1 ? "exercise" : "exercises"}</p>
+            </div>
+            {readOnly ? <Link className="button button-primary" to={`/history/${session.id}`}>View workout history</Link> : null}
+          </header>
+        ) : null}
+        {error ? <p className="account-error" role="alert">{error}</p> : null}
+        {notice ? <p className="account-status" role="status">{notice}</p> : null}
+        {!session && !loading && error ? (
+          <button className="button button-secondary" onClick={() => {
+            setLoading(true);
+            setError("");
+            setRetry((value) => value + 1);
+          }} type="button">Retry workout</button>
+        ) : null}
+        {mustRefresh ? <button className="button button-secondary" disabled={pending} onClick={syncWorkout} type="button">Sync workout</button> : null}
+        {session && exercise ? (
+          <div className="workout-layout">
+            <div className="workout-overview">
+              {!readOnly ? <WorkoutTimer busy={busy} completed={complete} onChange={changeTimer} timer={session.timer} total={sets.length} /> : null}
+              <nav aria-label="Workout exercises" className="workout-queue">
+                <h2>Exercises</h2>
+                <ol>
+                  {exercises.map((item) => {
+                    const done = item.sets.filter((set) => set.completed).length;
+                    return (
+                      <li key={item.id}>
+                        <button aria-current={item.id === exercise.id ? "step" : undefined} onClick={() => selectExercise(item.id, true)} type="button">
+                          <span><strong>{item.nameSnapshot}</strong><small>{prescription(item)}</small></span>
+                          <span className={done === item.sets.length ? "workout-set-confirmed" : ""}>
+                            {done === item.sets.length ? "Complete" : `${done}/${item.sets.length}`}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </nav>
+            </div>
+            <div className="workout-focus">
+              <div aria-label="Move between exercises" className="workout-stepper" role="group">
+                <button className="button button-secondary" disabled={index === 0} onClick={() => selectExercise(exercises[index - 1].id, true)} type="button">← Previous</button>
+                <span>Exercise {index + 1} of {exercises.length}</span>
+                <button className="button button-secondary" disabled={index === exercises.length - 1} onClick={() => selectExercise(exercises[index + 1].id, true)} type="button">Next →</button>
               </div>
-              {session.status === "in_progress" ? (
-                <div className="plan-actions">
-                  <button className="button button-secondary" onClick={abandonWorkout} type="button">
-                    Abandon
-                  </button>
-                  <button className="button button-primary" onClick={finishWorkout} type="button">
-                    Complete workout
-                  </button>
-                </div>
-              ) : (
-                <Link className="button button-secondary" to="/plans">Return to plans</Link>
-              )}
-            </div>
-            {session.status === "in_progress" ? (
-              <WorkoutTimer completedSets={completedSets} key={session.id} session={session} />
-            ) : null}
-            <div className="workout-exercises">
-              {session.exercises.map((exercise) => (
-                <article className="workout-exercise" id={`workout-exercise-${exercise.id}`} key={exercise.id} tabIndex={-1}>
-                  <h2>{exercise.nameSnapshot}</h2>
-                  <p>{exercise.targetSets} {exercise.targetSets === 1 ? "set" : "sets"} · {
-                    exercise.trackingType === "duration"
-                      ? `${exercise.targetDurationSec ?? ""} seconds`
-                      : `${exercise.targetReps ?? ""} reps${exercise.targetWeightKg !== null ? ` · ${exercise.targetWeightKg} kg` : ""}`
-                  }</p>
-                  <div className="workout-set-list">
-                    {exercise.sets.map((set) => (
-                      <div className="workout-set" key={set.id} role="group" aria-labelledby={`workout-set-${set.id}`}>
-                        <strong id={`workout-set-${set.id}`}>Set {set.position + 1}</strong>
-                        {exercise.trackingType !== "duration" ? (
-                          <label>
-                            Reps
-                            <input
-                              disabled={session.status !== "in_progress"}
-                              min="0"
-                              max="100"
-                              onChange={(event) => updateSet(exercise.id, set.id, { reps: event.target.value === "" ? null : Number(event.target.value) })}
-                              type="number"
-                              value={set.reps ?? ""}
-                            />
-                          </label>
-                        ) : (
-                          <label>
-                            Seconds
-                            <input
-                              disabled={session.status !== "in_progress"}
-                              min="0"
-                              max="7200"
-                              onChange={(event) => updateSet(exercise.id, set.id, { durationSec: event.target.value === "" ? null : Number(event.target.value) })}
-                              type="number"
-                              value={set.durationSec ?? ""}
-                            />
-                          </label>
-                        )}
-                        {exercise.trackingType === "reps_weight" ? (
-                          <label>
-                            Weight kg
-                            <input
-                              disabled={session.status !== "in_progress"}
-                              min="0"
-                              max="500"
-                              step="0.5"
-                              onChange={(event) => updateSet(exercise.id, set.id, { weightKg: event.target.value === "" ? null : Number(event.target.value) })}
-                              type="number"
-                              value={set.weightKg ?? ""}
-                            />
-                          </label>
-                        ) : null}
-                        <label className="workout-completed">
-                          <input
-                            checked={set.completed}
-                            disabled={session.status !== "in_progress"}
-                            onChange={(event) => updateSet(exercise.id, set.id, { completed: event.target.checked })}
-                            type="checkbox"
-                          />
-                          Completed
-                        </label>
-                        {session.status === "in_progress" ? (
-                          <button
-                            className="button button-secondary"
-                            disabled={saveStatus[set.id] === "saving"}
-                            onClick={() => saveSet(exercise, set)}
-                            type="button"
-                          >
-                            {saveStatus[set.id] === "saving"
-                              ? "Saving…"
-                              : saveStatus[set.id] === "saved"
-                                ? "Saved"
-                                : saveStatus[set.id] === "conflict"
-                                  ? "Refetch required"
-                                  : saveStatus[set.id] === "uncertain"
-                                    ? "Save uncertain"
-                                    : "Save set"}
-                          </button>
-                        ) : null}
-                        {saveStatus[set.id] === "saved" ? (
-                          <span className="workout-save-status" role="status">Confirmed by server</span>
-                        ) : null}
-                      </div>
-                    ))}
+              <WorkoutExercise busy={busy} drafts={drafts} exercise={exercise} headingRef={exerciseHeading} key={exercise.id} onEdit={editSet} onReset={clearDraft} onSave={saveSet} readOnly={readOnly} sessionId={sessionId} />
+              {!readOnly ? (
+                <div className="workout-finish">
+                  <p>{complete ? `${complete} of ${sets.length} sets completed.` : "Save at least one completed set to finish."}</p>
+                  <div className="plan-actions">
+                    <button className="button button-secondary" disabled={busy} onClick={() => finish("abandon")} type="button">Abandon</button>
+                    <button className="button button-primary" disabled={busy || !complete} onClick={() => finish("complete")} type="button">Complete workout</button>
                   </div>
-                </article>
-              ))}
+                </div>
+              ) : null}
             </div>
-          </>
+          </div>
         ) : null}
       </section>
     </main>
