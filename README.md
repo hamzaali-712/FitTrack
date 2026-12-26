@@ -42,11 +42,44 @@ Exercise discovery requires an authenticated user. Registration and profile rout
 
 The API connects to MongoDB and awaits registered model indexes before listening. Startup reports a configuration, connection, or index-initialization failure and exits nonzero rather than serving an application that cannot persist data safely. `HOST` defaults to `127.0.0.1`; set it to a platform-required IPv4/IPv6 bind address only when appropriate. `GET /api/v1/health` is the API liveness check; `GET /api/v1/ready` reports whether MongoDB is connected.
 
+## Authentication and portals
+
+User sign-in is at `/login`; registration creates only the `user` role. The existing profile, plans, workouts, history, dashboard and exercise pages form the User portal. Administrator sign-in is at `/admin/login`, with an aggregate application overview at `/admin`. Admins can open their own User portal too. The backend independently protects `/api/v1/admin/*`. Admin access does not grant access to another member's workout records.
+
+New passwords use bcrypt with cost 12 and a 72-byte UTF-8 limit. Existing Argon2 accounts still sign in and migrate to bcrypt on successful login when their password fits that limit; longer legacy passwords retain Argon2 verification without truncation. Existing accounts without a role behave as users.
+
+JWTs expire after **30 minutes**, have fixed HS256, issuer and audience checks, and stay in HttpOnly, SameSite=Lax cookies (Secure in production). MongoDB stores only the token hash, CSRF hash, expiry and revocation state. Requests require both a verified JWT and a live MongoDB session. Logout revokes replay immediately. There is no silent refresh: sign in again after expiration. Pre-auth cookies remain short-lived opaque CSRF sessions and cannot authorize access.
+
+The JWT signing key is domain-separated from the existing `AUTH_HMAC_SECRET`; keep that production secret private, random and at least 32 characters. Rotating it invalidates existing JWTs. **Deployment signs out old opaque authenticated sessions**; accounts and workout data remain intact. The Atlas URI, environment file, SVGs and deployment configuration are unchanged.
+
+### Default demo logins
+
+These public credentials are for an **explicitly seeded local demo only**. They are never installed automatically.
+
+| Portal | Login username (email) | Password |
+| --- | --- | --- |
+| User | `user@fittrack.example` | `FitTrack-User-Demo-2026!` |
+| Admin | `admin@fittrack.example` | `FitTrack-Admin-Demo-2026!` |
+
+With `NODE_ENV=development` and a local MongoDB URI such as `mongodb://127.0.0.1:27017/fittrack_demo`, run:
+
+```powershell
+npm run seed:accounts -- --demo
+```
+
+The demo command refuses production and non-loopback MongoDB URIs, including Atlas. Use a separate demo environment; keep your cloud configuration intact.
+
+For your existing cloud database, set private `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_EMAIL` and `SEED_USER_PASSWORD` in the process environment (or your untracked `.env`), then run `npm run seed:accounts`. Private seed passwords must have at least 15 characters, fit within 72 UTF-8 bytes, and differ from the public demo passwords. Use distinct, previously unused emails. Provisioning never changes an existing account's password or role, so rerunning it cannot promote an account that previously registered with a seed email. Remove seed variables after provisioning. There is no public role-assignment endpoint.
+
+Browser tests use disposable local MongoDB replica sets and never seed the configured cloud database. See the [security implementation and verification report](./FitTrack-Professional-Docs/docs/RBAC-JWT-VERIFICATION.md) for architecture, coverage and limitations.
+
 ## Checks
 
 ```powershell
 npm test
 npm run test:auth
+npm run test:security
+npm run test:all
 npm run test:exercises
 npm run test:deployment-smoke
 npm run test:db
@@ -65,7 +98,7 @@ A licensed 3D feasibility candidate has been identified: [Open Anatomy 3D](https
 
 **Module 02 — Landing Page:** Implemented a responsive FitTrack landing page with feature, anatomy-preview, catalog-concept, illustrative progress, workflow, and closing sections. Navigation uses working in-page anchors, with account links now connected to Module 03. The landing page includes two simplified static SVG anatomy interpretations with visible Open Anatomy attribution in [client/public/assets/landing](./client/public/assets/landing). These are not mesh exports, 3D viewer content, exercise animations, or anatomy guidance. The source project declares CC BY 4.0, but its upstream rights chain has not been independently audited. Client production build, SVG XML parsing, image loading, in-page links, mobile navigation, reduced-motion behavior, and responsive widths from 320px to 1440px were checked. No new runtime dependencies were added.
 
-**Module 03 — Authentication and Profile:** Implemented Argon2id password hashing, normalized unique email registration, generic login errors, opaque MongoDB-backed HttpOnly sessions, pre-auth CSRF bootstrap with session rotation, origin/CSRF checks, logout revocation, session hydration, shared HMAC-keyed MongoDB rate limits, protected profile access, and profile preference updates. The React client now provides registration, login, protected profile editing, and logout. The server unit suite passes (9/9), the authentication/profile integration suite passes (7/7) against a temporary MongoDB replica set, and the client production build passes. Browser registration/login and keyboard/form-label smoke checks have been exercised; a full screen-reader, contrast, and assistive-technology audit and connectivity to the configured Atlas deployment remain outstanding.
+**Module 03 — Authentication, Roles and Profile:** Implemented bcrypt cost-12 hashing with legacy Argon2 compatibility, normalized email registration, generic login errors, expiring and revocable MongoDB-backed JWT HttpOnly sessions, pre-auth CSRF rotation, origin/CSRF checks, shared login limits, User and Admin portals, backend role authorization, privilege-escalation rejection, protected profile editing, and safe operator-run account provisioning. The updated cloud URI passed a read-only connection check. See the [current security verification report](./FitTrack-Professional-Docs/docs/RBAC-JWT-VERIFICATION.md) for architecture, test evidence and operational limits.
 
 **Module 04 — Exercise Catalog:** Implemented a unique-slug Mongoose catalog, an idempotent seed for 32 exercises, authenticated search, filters, pagination, and detail endpoints, and goal-based relevance ordering. The library and detail pages use the same catalog as the Module 06 workout-plan picker. The exercise integration suite passes 7/7 against a temporary MongoDB replica set. Seed verification on the managed database and qualified review of the draft instructions remain open. [Future pendings](./future_pendings)
 
