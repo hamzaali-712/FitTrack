@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { readdir, readFile } from "node:fs/promises";
 import test from "node:test";
@@ -34,6 +35,8 @@ test("catalog SVGs are static, self-contained, lightweight, and consistently fra
     const svg = await readFile(new URL(`${slug}.svg`, illustrations), "utf8");
     assert.match(svg, /viewBox="0 0 240 156" role="img" aria-labelledby="title description"/, slug);
     assert.doesNotMatch(svg, /<(?:animate\w*|set|script|foreignObject|image)\b|\b(?:xlink:)?href\s*=|@import|@keyframes/i, slug);
-    assert.ok(Buffer.byteLength(svg) < 3000, slug);
+    // Preserve detailed artwork while enforcing source and compressed transfer budgets.
+    assert.ok(Buffer.byteLength(svg) < 20480, slug + ": raw SVG budget");
+    assert.ok(gzipSync(svg).byteLength < 4096, slug + ": compressed SVG budget");
   }
 });
