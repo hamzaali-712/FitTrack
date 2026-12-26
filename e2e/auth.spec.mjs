@@ -6,8 +6,10 @@ async function login(page, admin = false, protectedPath) {
   if (protectedPath) await expect(page).toHaveURL(/\/login$/);
   await page.getByLabel("Email", { exact: true }).fill(admin ? "admin@fittrack.example" : "user@fittrack.example");
   await page.getByLabel("Password", { exact: true }).fill(admin ? "FitTrack-Admin-Demo-2026!" : "FitTrack-User-Demo-2026!");
+  const response = page.waitForResponse((result) => result.request().method() === "POST" && result.url().endsWith(admin ? "/auth/admin/login" : "/auth/login"));
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(protectedPath ? /\/plans$/ : admin ? /\/admin$/ : /\/profile$/);
+  return response;
 }
 
 async function checkPortalAccessibility(page) {
@@ -26,13 +28,14 @@ test("admin portal signs in, restores its session, shows counts and revokes on l
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login$/);
   await checkPortalAccessibility(page);
-  await login(page, true);
+  const loginResponse = await login(page, true);
   await expect(page.getByRole("heading", { name: "Application overview" })).toBeVisible();
   await expect(page.locator(".admin-metrics dt")).toHaveText(["Users", "Exercises", "Plans", "Sessions"]);
   await checkPortalAccessibility(page);
   const cookie = (await page.context().cookies()).find(({ name }) => name === "fittrack.sid");
   expect(cookie.httpOnly).toBe(true);
-  expect(cookie.sameSite).toBe("Lax");
+  // Check the server policy directly; Windows WebKit reports SameSite=None in cookie metadata.
+  expect(await loginResponse.headerValue("set-cookie")).toMatch(/;\s*SameSite=Lax(?:;|$)/i);
   expect(await page.evaluate(() => document.cookie.includes("fittrack.sid="))).toBe(false);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Application overview" })).toBeVisible();
