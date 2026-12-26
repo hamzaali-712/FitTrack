@@ -23,6 +23,7 @@ let cookie;
 
 before(async () => {
   replicaSet = await MongoMemoryReplSet.create({
+    instanceOpts: [{ launchTimeout: 60_000 }],
     replSet: { count: 1, storageEngine: "wiredTiger" },
   });
   await connectDatabase(replicaSet.getUri("fittrack_exercises_test"));

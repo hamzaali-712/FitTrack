@@ -6,44 +6,6 @@ import ExerciseArt from "../components/ExerciseArt.jsx";
 import { randomUUID } from "../utils/randomUUID.js";
 import { startWorkout } from "../utils/startWorkout.js";
 
-export function ApplicationHeader({ active = "" }) {
-  const { signOut, user } = useAuth();
-  const navigate = useNavigate();
-  const [logoutError, setLogoutError] = useState("");
-
-  async function handleSignOut() {
-    try {
-      await signOut();
-      navigate("/login", { replace: true });
-    } catch {
-      setLogoutError("We could not confirm sign out. Please try again.");
-    }
-  }
-
-  return (
-    <header className="application-header">
-      <Link aria-label="FitTrack home" className="wordmark" to="/">
-        <span aria-hidden="true" className="wordmark-mark"><span /><span /><span /></span>
-        <span>FitTrack</span>
-      </Link>
-      <nav aria-label="Account navigation" className="application-nav">
-        <Link aria-current={active === "exercises" ? "page" : undefined} to="/exercises">
-          Exercise library
-        </Link>
-        <Link aria-current={active === "plans" ? "page" : undefined} to="/plans">
-          Plans
-        </Link>
-        <Link aria-current={active === "history" ? "page" : undefined} to="/history">History</Link>
-        <Link to="/profile">Profile</Link>
-        <span className="application-user">{user.name}</span>
-        <button className="button button-secondary" onClick={handleSignOut} type="button">
-          Sign out
-        </button>
-      </nav>
-      {logoutError ? <p className="account-error" role="alert">{logoutError}</p> : null}
-    </header>
-  );
-}
 
 function emptyPlan() {
   return {
@@ -104,7 +66,6 @@ export function PlansPage() {
 
   return (
     <main className="application-page">
-      <ApplicationHeader active="plans" />
       <section className="library-content">
         <div className="plans-heading">
           <div>
@@ -509,7 +470,6 @@ function PlanEditor({ planId }) {
 
   return (
     <main className="application-page">
-      <ApplicationHeader active="plans" />
       <section className="library-content plan-editor">
         <Link className="text-link exercise-back-link" to="/plans">← Back to plans</Link>
         {loading ? (
@@ -517,6 +477,7 @@ function PlanEditor({ planId }) {
         ) : plan ? (
           <>
             <div className="plan-editor-heading">
+              <p className="eyebrow">Routine builder</p>
               <h1>Edit workout plan</h1>
               <p>Set your exercise order and targets. Starting a workout saves your edits first.</p>
             </div>
@@ -686,8 +647,10 @@ function PlanEditor({ planId }) {
                       {day.exercises.map((entry) => {
                         const exercise = catalog.find((item) => item.id === entry.exerciseId);
                         return (
-                          <article className="plan-exercise-row" key={entry.id ?? entry.exerciseId}>
-                            <div>
+                          <article className="plan-exercise-row" data-tracking={exercise?.trackingType} key={entry.id ?? entry.exerciseId}>
+                            <div className="plan-exercise-name">
+                              {exercise ? <ExerciseArt exercise={exercise} variant="thumbnail" /> : null}
+                              <div>
                               <strong>{exercise?.name ?? "Catalog exercise"}</strong>
                               <span>{exercise?.trackingType.replaceAll("_", " ") ?? "Loading tracking type"}</span>
                               <div className="plan-reorder-controls" aria-label={`Reorder ${exercise?.name ?? "exercise"}`} role="group">
@@ -705,6 +668,7 @@ function PlanEditor({ planId }) {
                                   onClick={() => moveExercise(day.id, entry.position, 1)}
                                   type="button"
                                 >↓ Down</button>
+                              </div>
                               </div>
                             </div>
                             <label>

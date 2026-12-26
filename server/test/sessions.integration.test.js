@@ -32,6 +32,7 @@ let plan;
 
 before(async () => {
   replicaSet = await MongoMemoryReplSet.create({
+    instanceOpts: [{ launchTimeout: 60_000 }],
     replSet: { count: 1, storageEngine: "wiredTiger" },
     timeoutMS: 60000,
   });
@@ -195,6 +196,33 @@ test("performed sets persist only through confirmed CAS writes", async () => {
   const refreshed = await request(`/sessions/active`);
   assert.equal(refreshed.body.data.version, 2);
   assert.equal(refreshed.body.data.exercises[1].sets[0].weightKg, 40);
+});
+
+test("clock reset preserves saved sets and enforces owner, CSRF, version and action validation", async () => {
+  await WorkoutSession.updateOne({ userId: userA._id, status: "in_progress" }, {
+    $set: { "timer.runningSince": new Date(Date.now() - 5 * 86400000), "timer.elapsedMs": 120000, "timer.targetMinutes": 75 },
+  });
+  const { body: { data: current } } = await request("/sessions/active");
+  assert.equal(current.timer.autoPaused, true);
+  assert.equal(current.timer.runningSince, null);
+  assert.equal(current.timer.elapsedMs, 4 * 60 * 60 * 1000 + 120000);
+  for (const changes of [{ reset: false }, { reset: true, paused: true }, { reset: "true" }]) {
+    const result = await request(`/sessions/${current.id}/timer`, { method: "PATCH", body: { version: current.version, ...changes } });
+    assert.equal(result.response.status, 422);
+  }
+  const foreign = await request(`/sessions/${current.id}/timer`, { cookie: cookieB, csrf: csrfB, method: "PATCH", body: { version: current.version, reset: true } });
+  assert.equal(foreign.response.status, 404);
+  const missingCsrf = await request(`/sessions/${current.id}/timer`, { csrf: null, method: "PATCH", body: { version: current.version, reset: true } });
+  assert.equal(missingCsrf.response.status, 403);
+  const reset = await request(`/sessions/${current.id}/timer`, { method: "PATCH", body: { version: current.version, reset: true } });
+  assert.equal(reset.response.status, 200);
+  assert.equal(reset.body.data.timer.elapsedMs, 0);
+  assert.equal(reset.body.data.timer.runningSince, null);
+  const stale = await request(`/sessions/${current.id}/timer`, { method: "PATCH", body: { version: current.version, reset: true } });
+  assert.equal(stale.response.status, 409);
+  const { body: { data: after } } = await request("/sessions/active");
+  assert.deepEqual(after.exercises, current.exercises);
+  assert.equal(after.timer.targetMinutes, current.timer.targetMinutes);
 });
 
 test("completion requires a completed set and repeated completion preserves timestamp", async () => {

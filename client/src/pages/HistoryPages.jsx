@@ -1,34 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { apiRequest } from "../auth/api.js";
-import { useAuth } from "../auth/AuthContext.jsx";
 
-function ApplicationHeader({ active = "" }) {
-  const { signOut, user } = useAuth();
-  const navigate = useNavigate();
-
-  async function handleSignOut() {
-    await signOut();
-    navigate("/login", { replace: true });
-  }
-
-  return (
-    <header className="application-header">
-      <Link aria-label="FitTrack home" className="wordmark" to="/">
-        <span aria-hidden="true" className="wordmark-mark"><span /><span /><span /></span>
-        <span>FitTrack</span>
-      </Link>
-      <nav aria-label="Account navigation" className="application-nav">
-        <Link aria-current={active === "exercises" ? "page" : undefined} to="/exercises">Exercise library</Link>
-        <Link aria-current={active === "plans" ? "page" : undefined} to="/plans">Plans</Link>
-        <Link aria-current={active === "history" ? "page" : undefined} to="/history">History</Link>
-        <Link to="/profile">Profile</Link>
-        <span className="application-user">{user.name}</span>
-        <button className="button button-secondary" onClick={handleSignOut} type="button">Sign out</button>
-      </nav>
-    </header>
-  );
-}
 
 function durationLabel(minutes) {
   if (minutes === null || minutes === undefined) return "Duration unavailable";
@@ -66,7 +39,6 @@ export function HistoryPage() {
 
   return (
     <main className="application-page">
-      <ApplicationHeader active="history" />
       <section className="library-content history-content">
         <p className="eyebrow">Completed sessions</p>
         <h1>Workout history</h1>
@@ -116,7 +88,7 @@ export function HistoryPage() {
         ) : (
           <div className="exercise-empty">
             <h2>No completed workouts yet</h2>
-            <p>Finish a workout to create an immutable history record.</p>
+            <p>Finish a workout to see your completed sets and training time here.</p>
             <Link className="button button-primary" to="/plans">View workout plans</Link>
           </div>
         )}
@@ -150,7 +122,6 @@ export function HistoryDetailPage() {
 
   return (
     <main className="application-page">
-      <ApplicationHeader active="history" />
       <section className="library-content history-detail-content">
         <Link className="text-link exercise-back-link" to="/history">← Back to history</Link>
         {loading ? (

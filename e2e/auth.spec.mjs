@@ -6,8 +6,10 @@ async function login(page, admin = false, protectedPath) {
   if (protectedPath) await expect(page).toHaveURL(/\/login$/);
   await page.getByLabel("Email", { exact: true }).fill(admin ? "admin@fittrack.example" : "user@fittrack.example");
   await page.getByLabel("Password", { exact: true }).fill(admin ? "FitTrack-Admin-Demo-2026!" : "FitTrack-User-Demo-2026!");
-  const response = page.waitForResponse((result) => result.request().method() === "POST" && result.url().endsWith(admin ? "/auth/admin/login" : "/auth/login"));
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  const [response] = await Promise.all([
+    page.waitForResponse((result) => result.request().method() === "POST" && result.url().endsWith(admin ? "/auth/admin/login" : "/auth/login")),
+    page.getByRole("button", { name: "Sign in", exact: true }).click(),
+  ]);
   await expect(page).toHaveURL(protectedPath ? /\/plans$/ : admin ? /\/admin$/ : /\/profile$/);
   return response;
 }
@@ -41,6 +43,8 @@ test("admin portal signs in, restores its session, shows counts and revokes on l
   await expect(page.getByRole("heading", { name: "Application overview" })).toBeVisible();
   await page.getByRole("link", { name: "User portal", exact: true }).click();
   await expect(page).toHaveURL(/\/profile$/);
+  const mobileMenu = page.getByRole("button", { name: "Open navigation", exact: true });
+  if (page.viewportSize().width <= 1050) await mobileMenu.click();
   await page.getByRole("link", { name: "Admin portal", exact: true }).click();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);
@@ -71,8 +75,8 @@ test("users cannot enter admin portal or elevate privileges through profile edit
 
 test("expired session responses return the user to login", async ({ page }) => {
   await login(page);
-  await page.route("**/api/v1/profile", (route) => route.fulfill({ status: 401,
-    contentType: "application/json", body: JSON.stringify({ error: { code: "UNAUTHENTICATED", message: "Sign in to continue." } }) }));
+  await page.route("**/api/v1/profile", (route) => route.request().method() === "PATCH" ? route.fulfill({ status: 401,
+    contentType: "application/json", body: JSON.stringify({ error: { code: "UNAUTHENTICATED", message: "Sign in to continue." } }) }) : route.continue());
   await page.getByRole("button", { name: "Save profile" }).click();
   await expect(page).toHaveURL(/\/login$/);
 });

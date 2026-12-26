@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { countdownRemaining, formatClock, readCountdown, workoutElapsedMs } from "../utils/workoutTime.js";
+import { countdownRemaining, formatClock, formatElapsed, readCountdown, workoutElapsedMs } from "../utils/workoutTime.js";
 
 function useClock(running) {
   const [now, setNow] = useState(Date.now);
@@ -82,9 +82,11 @@ export function WorkoutCountdown({ durationSec, storageKey, timed }) {
 const TARGETS = Array.from({ length: 31 }, (_, index) => 60 + index);
 
 export default function WorkoutTimer({ timer, completed, total, busy, onChange }) {
-  const running = Boolean(timer.runningSince);
-  const [now] = useClock(running);
-  const elapsed = workoutElapsedMs(timer, timer.serverNow + Math.max(0, now - timer.receivedAt));
+  const [now] = useClock(Boolean(timer.runningSince));
+  const serverNow = timer.serverNow + Math.max(0, now - timer.receivedAt);
+  const autoPaused = timer.autoPaused || Boolean(timer.runningSince && serverNow - Date.parse(timer.runningSince) > 4 * 60 * 60 * 1000);
+  const running = Boolean(timer.runningSince) && !autoPaused;
+  const elapsed = workoutElapsedMs(timer, serverNow);
   const targetMs = timer.targetMinutes * 60_000;
   const remaining = Math.max(0, targetMs - elapsed);
   const targetPercent = Math.min(100, (elapsed / targetMs) * 100);
@@ -95,6 +97,7 @@ export default function WorkoutTimer({ timer, completed, total, busy, onChange }
         <h2 id="workout-timer-title">Workout timer</h2>
         <span className="workout-clock-state" role="status">{running ? "Running" : "Paused"}</span>
       </div>
+      {autoPaused || elapsed >= 4 * 60 * 60 * 1000 ? <p className="workout-clock-warning" role="status">This timer was left running for a long time. Reset the clock if it does not reflect your training. Saved sets will be kept.</p> : null}
       <div className="workout-dial" style={{ "--workout-time-progress": `${targetPercent}%` }}>
         <div className="workout-dial-face">
           <span id="workout-remaining-label">Target remaining</span>
@@ -107,7 +110,7 @@ export default function WorkoutTimer({ timer, completed, total, busy, onChange }
       <div className="workout-timer-controls">
         <div className="workout-elapsed">
           <span id="workout-elapsed-label">Elapsed</span>
-          <strong aria-labelledby="workout-elapsed-label" role="timer">{formatClock(Math.floor(elapsed / 1000))}</strong>
+          <strong aria-labelledby="workout-elapsed-label" role="timer">{formatElapsed(elapsed / 1000)}</strong>
         </div>
         <label>
           Daily target
@@ -118,6 +121,9 @@ export default function WorkoutTimer({ timer, completed, total, busy, onChange }
         <button className="button workout-pause" disabled={busy} onClick={() => onChange({ paused: running })} type="button">
           {running ? "Pause workout" : "Resume workout"}
         </button>
+        <button className="button button-secondary workout-reset" disabled={busy} onClick={() => {
+          if (window.confirm("Reset the workout clock to zero and pause it? Your exercises and saved sets will stay unchanged.")) onChange({ reset: true });
+        }} type="button">Reset workout clock</button>
       </div>
       <div className="workout-progress">
         <label htmlFor="workout-set-progress">Sets completed</label>

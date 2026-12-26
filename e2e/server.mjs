@@ -10,7 +10,7 @@ import { provisionAccounts, seedAccountsInput } from "../server/src/auth/provisi
 
 const port = Number(process.env.FITTRACK_E2E_PORT ?? 5189);
 const dist = fileURLToPath(new URL("../client/dist/", import.meta.url));
-const database = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+const database = await MongoMemoryReplSet.create({ replSet: { count: 1 }, instanceOpts: [{ launchTimeout: 60_000 }] });
 try {
   await connectDatabase(database.getUri("fittrack_workout_e2e"));
   await seedExerciseCatalog();

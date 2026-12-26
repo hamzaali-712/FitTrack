@@ -1,36 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { apiRequest } from "../auth/api.js";
 import { useAuth } from "../auth/AuthContext.jsx";
 import TodayTraining from "../components/TodayTraining.jsx";
 
-function ApplicationHeader({ active = "" }) {
-  const { signOut, user } = useAuth();
-  const navigate = useNavigate();
-
-  async function handleSignOut() {
-    await signOut();
-    navigate("/login", { replace: true });
-  }
-
-  return (
-    <header className="application-header">
-      <Link aria-label="FitTrack home" className="wordmark" to="/">
-        <span aria-hidden="true" className="wordmark-mark"><span /><span /><span /></span>
-        <span>FitTrack</span>
-      </Link>
-      <nav aria-label="Account navigation" className="application-nav">
-        <Link aria-current={active === "dashboard" ? "page" : undefined} to="/dashboard">Dashboard</Link>
-        <Link aria-current={active === "progress" ? "page" : undefined} to="/progress">Progress</Link>
-        <Link to="/exercises">Exercise library</Link>
-        <Link to="/plans">Plans</Link>
-        <Link to="/history">History</Link>
-        <span className="application-user">{user.name}</span>
-        <button className="button button-secondary" onClick={handleSignOut} type="button">Sign out</button>
-      </nav>
-    </header>
-  );
-}
 
 function StatCard({ label, value, detail }) {
   return (
@@ -67,7 +40,6 @@ export function DashboardPage() {
 
   return (
     <main className="application-page">
-      <ApplicationHeader active="dashboard" />
       <section className="library-content analytics-content">
         <p className="eyebrow">Personal overview</p>
         <h1>Welcome, {user.name}</h1>
@@ -86,9 +58,9 @@ export function DashboardPage() {
             </div>
             {!data.activeSessionId ? <TodayTraining /> : null}
             <div className="analytics-stats">
-              <StatCard detail="Completed workouts only" label="This week" value={data.completedWorkoutsThisWeek} />
-              <StatCard detail="Performed completed sets" label="Sets" value={data.completedSetsThisWeek} />
-              <StatCard detail="Server-derived completed duration" label="Training time" value={`${data.totalDurationMinutesThisWeek} min`} />
+              <StatCard detail="Completed workouts only" label="Workouts this week" value={data.completedWorkoutsThisWeek} />
+              <StatCard detail="Sets you completed this week" label="Sets" value={data.completedSetsThisWeek} />
+              <StatCard detail="Across your completed workouts" label="Training time" value={`${data.totalDurationMinutesThisWeek} min`} />
             </div>
             <section className="analytics-panel" aria-labelledby="recent-workouts-title">
               <div className="analytics-panel-heading">
@@ -154,7 +126,6 @@ export function ProgressPage() {
 
   return (
     <main className="application-page">
-      <ApplicationHeader active="progress" />
       <section className="library-content analytics-content">
         <p className="eyebrow">Completed workout trends</p>
         <h1>Progress</h1>
