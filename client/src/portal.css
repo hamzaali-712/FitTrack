@@ -246,7 +246,7 @@
   .portal-shell .plan-detail-heading > label { max-width: none; width: 100%; }
   .portal-shell .plan-detail-heading .plan-actions { justify-content: flex-end; }
   .portal-shell .plan-day-heading { flex-wrap: wrap; }
-  .portal-shell .plan-day-heading label { flex: 1 1 100%; max-width: none; margin: 0 0 4px; }
+  .portal-shell .plan-day-heading label { flex: 1 1 100%; width: 100%; max-width: none; margin: 0 0 4px; align-self: stretch; }
   .portal-shell .plan-exercise-row, .portal-shell .plan-exercise-row[data-tracking] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px; }
   .portal-shell .plan-exercise-row .plan-exercise-name { grid-column: 1 / -1; }
   .portal-shell .plan-exercise-row > .button { grid-column: 1 / -1; justify-self: end; }
