@@ -52,7 +52,7 @@ JWTs expire after **30 minutes**, have fixed HS256, issuer and audience checks, 
 
 The JWT signing key is domain-separated from the existing `AUTH_HMAC_SECRET`; keep that production secret private, random and at least 32 characters. Rotating it invalidates existing JWTs. **Deployment signs out old opaque authenticated sessions**; accounts and workout data remain intact. The Atlas URI, environment file, SVGs and deployment configuration are unchanged.
 
-### Default demo logins
+### Private Admin setup
 
 For a real database, create a private Admin account with:
 
@@ -63,6 +63,8 @@ npm run provision:admin
 This explicit operator command uses the configured `MONGODB_URI`, generates a private password, and saves it to the git-ignored `.env.admin.local` file. It never runs at startup and never promotes or resets a conflicting existing account. Rerunning it reuses that private credential file. `ADMIN_EMAIL` and `ADMIN_PASSWORD` can be supplied for the first run; custom passwords must have at least 15 characters. Keep `.env.admin.local` private and store its credentials in your password manager.
 
 Changing the workspace `.env` does **not** change Render. For the deployed backend, update `MONGODB_URI` under the service's **Environment** settings and choose **Save and deploy**. Do not change `AUTH_HMAC_SECRET` or `APP_ORIGIN` as part of a database URI update. A different database does not automatically contain accounts or workout records from the previous database; preserve the old database if records need to be migrated. [Render environment-variable instructions](https://render.com/docs/configure-environment-variables)
+
+### Default demo logins
 
 These public credentials are for an **explicitly seeded local demo only**. They are never installed automatically.
 
@@ -82,6 +84,12 @@ The demo command refuses production and non-loopback MongoDB URIs, including Atl
 For your existing cloud database, set private `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_USER_EMAIL` and `SEED_USER_PASSWORD` in the process environment (or your untracked `.env`), then run `npm run seed:accounts`. Private seed passwords must have at least 15 characters, fit within 72 UTF-8 bytes, and differ from the public demo passwords. Use distinct, previously unused emails. Provisioning never changes an existing account's password or role, so rerunning it cannot promote an account that previously registered with a seed email. Remove seed variables after provisioning. There is no public role-assignment endpoint.
 
 Browser tests use disposable local MongoDB replica sets and never seed the configured cloud database. See the [security implementation and verification report](./FitTrack-Professional-Docs/docs/RBAC-JWT-VERIFICATION.md) for architecture, coverage and limitations.
+
+## User workspace
+
+The authenticated pages share a responsive workspace with navigation for overview, workout plans, the exercise library, workout history, progress and profile. Profile settings are grouped into sections; plan rows show exercise artwork and aligned targets. Mobile navigation supports Escape and keyboard focus restoration. The workspace includes dark/light theme controls.
+
+Workout clocks stop accruing a single uninterrupted run after four hours. **Reset workout clock** clears only elapsed time and pauses the timer after confirmation; exercises and saved sets stay intact. Existing completed history is unchanged. See the [portal design and verification report](./FitTrack-Professional-Docs/docs/USER-PORTAL-VERIFICATION.md).
 
 ## Checks
 
