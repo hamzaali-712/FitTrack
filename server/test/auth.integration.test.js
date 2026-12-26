@@ -170,6 +170,7 @@ test("existing Argon2 accounts migrate to bcrypt without changing password or pr
   const password = "ExistingAccountPassword!";
   const legacy = await User.create({ name: "Existing Member", emailNormalized: "legacy@example.test",
     passwordHash: await argon2.hash(password) });
+  await User.collection.updateOne({ _id: legacy._id }, { $unset: { role: "" } });
   const pre = await bootstrap();
   const login = await request("/auth/login", { method: "POST", ...pre,
     body: { email: legacy.emailNormalized, password } });
@@ -179,6 +180,15 @@ test("existing Argon2 accounts migrate to bcrypt without changing password or pr
   assert.match(migrated.passwordHash, /^\$2[aby]\$12\$/);
   assert.equal(await bcrypt.compare(password, migrated.passwordHash), true);
   assert.equal(migrated.name, legacy.name);
+
+  const longPassword = "LongLegacyPassword!".repeat(5);
+  const longHash = await argon2.hash(longPassword);
+  const longLegacy = await User.create({ name: "Long Password Member", emailNormalized: "long-legacy@example.test", passwordHash: longHash });
+  const longPre = await bootstrap();
+  const longLogin = await request("/auth/login", { method: "POST", ...longPre,
+    body: { email: longLegacy.emailNormalized, password: longPassword } });
+  assert.equal(longLogin.response.status, 200);
+  assert.equal((await User.findById(longLegacy.id).select("+passwordHash")).passwordHash, longHash);
 });
 
 test("bcrypt rejects oversized Unicode input rather than silently truncating", async () => {
@@ -190,6 +200,13 @@ test("bcrypt rejects oversized Unicode input rather than silently truncating", a
   const login = await request("/auth/login", { method: "POST", ...pre,
     body: { email: account.credentials.email, password: account.credentials.password + "x".repeat(72) } });
   assert.equal(login.response.status, 401);
+  const boundary = await bootstrap();
+  const registered = await request("/auth/register", { method: "POST", ...boundary,
+    body: { name: "Boundary Member", email: "boundary@example.test", password: "a".repeat(72) } });
+  assert.equal(registered.response.status, 201);
+  const boundaryLogin = await request("/auth/login", { method: "POST", ...pre,
+    body: { email: "boundary@example.test", password: "a".repeat(72) + "b" } });
+  assert.equal(boundaryLogin.response.status, 401);
 });
 
 test("only verified, registered JWT sessions authenticate, with secure production cookies", async () => {
