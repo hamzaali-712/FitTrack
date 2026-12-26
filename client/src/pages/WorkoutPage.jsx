@@ -5,7 +5,6 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import WorkoutExercise, { prescription } from "../components/WorkoutExercise.jsx";
 import WorkoutTimer from "../components/WorkoutTimer.jsx";
 import { rememberTarget } from "../utils/workoutTime.js";
-import { ApplicationHeader } from "./PlanPages.jsx";
 
 function withClockAnchor(session) {
   return session.timer ? { ...session, timer: { ...session.timer, receivedAt: Date.now() } } : session;
@@ -200,6 +199,7 @@ function WorkoutSession({ sessionId }) {
 
   function changeTimer(changes) {
     function confirmTarget() {
+      if (changes.reset) setNotice("Workout clock reset. Your saved sets are unchanged.");
       if (changes.targetMinutes !== undefined) {
         rememberTarget(user.id, changes.targetMinutes);
         setNotice(`Daily target set to ${changes.targetMinutes} minutes.`);
@@ -210,7 +210,7 @@ function WorkoutSession({ sessionId }) {
       confirmTarget();
     }, (latest) => {
       if (!latest.timer) return false;
-      const matched = changes.paused === undefined
+      const matched = changes.reset ? latest.timer.elapsedMs === 0 && !latest.timer.runningSince : changes.paused === undefined
         ? latest.timer.targetMinutes === changes.targetMinutes
         : changes.paused === !latest.timer.runningSince;
       if (matched) confirmTarget();
@@ -231,7 +231,6 @@ function WorkoutSession({ sessionId }) {
 
   return (
     <main className="application-page">
-      <ApplicationHeader />
       <section className="library-content workout-page">
         <Link className="text-link exercise-back-link" to={session ? `/plans/${session.sourcePlanId}` : "/plans"}>
           {session ? "← Back to workout plan" : "← Back to plans"}

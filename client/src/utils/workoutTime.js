@@ -3,6 +3,12 @@ export function formatClock(seconds) {
   return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+export function formatElapsed(seconds) {
+  const value = Math.max(0, Math.floor(seconds));
+  if (value < 3600) return formatClock(value);
+  return `${Math.floor(value / 3600)}:${String(Math.floor(value / 60) % 60).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
+}
+
 export function countdownRemaining(clock, now, limitMs) {
   const value = clock.endsAt === null ? clock.remainingMs : clock.endsAt - now;
   return Math.min(limitMs, Math.max(0, value));
@@ -24,7 +30,7 @@ export function readCountdown(value, durationMs) {
 }
 
 export function workoutElapsedMs(timer, serverNow) {
-  return timer.elapsedMs + (timer.runningSince ? Math.max(0, serverNow - Date.parse(timer.runningSince)) : 0);
+  return timer.elapsedMs + (timer.runningSince ? Math.min(4 * 60 * 60 * 1000, Math.max(0, serverNow - Date.parse(timer.runningSince))) : 0);
 }
 
 export function readTargetPreference(userId) {

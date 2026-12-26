@@ -8,7 +8,7 @@ import { Exercise } from "../models/Exercise.js";
 import { IdempotencyRecord } from "../models/IdempotencyRecord.js";
 import { WorkoutPlan } from "../models/WorkoutPlan.js";
 import { WorkoutSession } from "../models/WorkoutSession.js";
-import { MAX_TARGET_MINUTES, MIN_TARGET_MINUTES, sessionTimer, stopTimer } from "../workout/timer.js";
+import { MAX_TARGET_MINUTES, MIN_TARGET_MINUTES, effectiveTimer, stopTimer } from "../workout/timer.js";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -35,8 +35,8 @@ function durationMinutes(session) {
 }
 
 function timerResponse(session) {
-  const { targetMinutes, elapsedMs, runningSince } = sessionTimer(session);
-  return { targetMinutes, elapsedMs, runningSince: runningSince?.toISOString() ?? null, serverNow: Date.now() };
+  const { targetMinutes, elapsedMs, runningSince, autoPaused = false } = effectiveTimer(session);
+  return { targetMinutes, elapsedMs, runningSince: runningSince?.toISOString() ?? null, autoPaused, serverNow: Date.now() };
 }
 
 function validTarget(value) {
@@ -402,13 +402,14 @@ export function createSessionRouter(config) {
 
   router.patch("/:sessionId/timer", requireSession, requireCsrf, async (req, res) => {
     if (!/^[a-f\d]{24}$/i.test(req.params.sessionId)) invalidId();
-    const { version, paused, targetMinutes } = req.body ?? {};
+    const { version, paused, targetMinutes, reset } = req.body ?? {};
     if (!Number.isSafeInteger(version) || version < 1 ||
-        Object.keys(req.body).some((key) => !["version", "paused", "targetMinutes"].includes(key)) ||
-        (paused === undefined) === (targetMinutes === undefined) ||
+        Object.keys(req.body).some((key) => !["version", "paused", "targetMinutes", "reset"].includes(key)) ||
+        [paused, targetMinutes, reset].filter((value) => value !== undefined).length !== 1 ||
+        (reset !== undefined && reset !== true) ||
         (paused !== undefined && typeof paused !== "boolean") ||
         (targetMinutes !== undefined && !validTarget(targetMinutes))) {
-      throw new ApiError(422, "VALIDATION_ERROR", "Provide a session version and either a pause state or a 60 to 90 minute target.");
+      throw new ApiError(422, "VALIDATION_ERROR", "Provide a session version and one timer action: pause, reset, or a 60 to 90 minute target.");
     }
     const filter = { _id: req.params.sessionId, userId: req.authUserId };
     const current = await WorkoutSession.findOne(filter).lean();
@@ -419,11 +420,12 @@ export function createSessionRouter(config) {
     if (current.version !== version) throw new ApiError(409, "VERSION_CONFLICT", "The session has changed.");
 
     const now = new Date();
-    const previous = sessionTimer(current);
+    const previous = effectiveTimer(current, now);
     let timer;
-    if (targetMinutes !== undefined) timer = { ...previous, targetMinutes };
+    if (reset) timer = { targetMinutes: previous.targetMinutes, elapsedMs: 0, runningSince: null };
+    else if (targetMinutes !== undefined) timer = { targetMinutes, elapsedMs: previous.elapsedMs, runningSince: previous.runningSince };
     else if (paused) timer = stopTimer(current, now);
-    else timer = { ...previous, runningSince: previous.runningSince ?? now };
+    else timer = { targetMinutes: previous.targetMinutes, elapsedMs: previous.elapsedMs, runningSince: previous.runningSince ?? now };
 
     const updated = await WorkoutSession.findOneAndUpdate(
       { ...filter, status: "in_progress", version },
