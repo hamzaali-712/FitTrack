@@ -1,0 +1,13 @@
+FitTrack avatar pack — validation
+PASS: 32 catalog names matched in each of two SVG directories.
+PASS: 64/64 XML documents parsed.
+PASS: 64/64 unique file SHA-256 hashes.
+PASS: 32/32 animated assets have native SMIL animation channels.
+PASS: all animation values start/end identically, contain multiple distinct poses, repeat indefinitely.
+PASS: 32/32 motion files have a stationary reduced-motion fallback.
+PASS: 32/32 static files have no animation.
+PASS: 64/64 use the existing 240 x 156 viewBox, accessible SVG title/description, no external resources or scripts.
+Visual check: key pose SVGs exported in Inkscape and contact sheets reviewed.
+Not performed: live browser playback; local Chromium executable missing. No exercise professional review.
+Animated files: 26759–52452 bytes.
+Static files: 12595–18939 bytes.

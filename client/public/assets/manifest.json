@@ -1,0 +1,683 @@
+{
+  "assetPack": "FitTrack Motion Avatar Pack",
+  "catalogSource": "hamzaali-712/FitTrack @ main, commit 0f0b0f6279672e7404c12d48d606acfc9b26c30e",
+  "format": "SVG (native SMIL animation)",
+  "viewBox": "0 0 240 156",
+  "status": "Original illustrative artwork; awaiting qualified movement review",
+  "exercises": [
+    {
+      "slug": "barbell-bench-press",
+      "name": "Barbell Bench Press",
+      "group": "chest",
+      "equipment": "barbell",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/barbell-bench-press.svg",
+      "motionPath": "client/public/assets/exercise-motion/barbell-bench-press.svg"
+    },
+    {
+      "slug": "incline-dumbbell-press",
+      "name": "Incline Dumbbell Press",
+      "group": "chest",
+      "equipment": "dumbbells",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/incline-dumbbell-press.svg",
+      "motionPath": "client/public/assets/exercise-motion/incline-dumbbell-press.svg"
+    },
+    {
+      "slug": "push-up",
+      "name": "Push-Up",
+      "group": "chest",
+      "equipment": "bodyweight",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/push-up.svg",
+      "motionPath": "client/public/assets/exercise-motion/push-up.svg"
+    },
+    {
+      "slug": "chest-press-machine",
+      "name": "Chest Press Machine",
+      "group": "chest",
+      "equipment": "machine",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/chest-press-machine.svg",
+      "motionPath": "client/public/assets/exercise-motion/chest-press-machine.svg"
+    },
+    {
+      "slug": "lat-pulldown",
+      "name": "Lat Pulldown",
+      "group": "back",
+      "equipment": "cable",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/lat-pulldown.svg",
+      "motionPath": "client/public/assets/exercise-motion/lat-pulldown.svg"
+    },
+    {
+      "slug": "pull-up",
+      "name": "Pull-Up",
+      "group": "back",
+      "equipment": "bodyweight",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/pull-up.svg",
+      "motionPath": "client/public/assets/exercise-motion/pull-up.svg"
+    },
+    {
+      "slug": "seated-cable-row",
+      "name": "Seated Cable Row",
+      "group": "back",
+      "equipment": "cable",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/seated-cable-row.svg",
+      "motionPath": "client/public/assets/exercise-motion/seated-cable-row.svg"
+    },
+    {
+      "slug": "one-arm-dumbbell-row",
+      "name": "One-Arm Dumbbell Row",
+      "group": "back",
+      "equipment": "dumbbells",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/one-arm-dumbbell-row.svg",
+      "motionPath": "client/public/assets/exercise-motion/one-arm-dumbbell-row.svg"
+    },
+    {
+      "slug": "overhead-press",
+      "name": "Overhead Press",
+      "group": "shoulders",
+      "equipment": "barbell",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/overhead-press.svg",
+      "motionPath": "client/public/assets/exercise-motion/overhead-press.svg"
+    },
+    {
+      "slug": "lateral-raise",
+      "name": "Lateral Raise",
+      "group": "shoulders",
+      "equipment": "dumbbells",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/lateral-raise.svg",
+      "motionPath": "client/public/assets/exercise-motion/lateral-raise.svg"
+    },
+    {
+      "slug": "rear-delt-fly",
+      "name": "Rear Delt Fly",
+      "group": "shoulders",
+      "equipment": "dumbbells",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/rear-delt-fly.svg",
+      "motionPath": "client/public/assets/exercise-motion/rear-delt-fly.svg"
+    },
+    {
+      "slug": "face-pull",
+      "name": "Face Pull",
+      "group": "shoulders",
+      "equipment": "cable",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/face-pull.svg",
+      "motionPath": "client/public/assets/exercise-motion/face-pull.svg"
+    },
+    {
+      "slug": "barbell-curl",
+      "name": "Barbell Curl",
+      "group": "biceps",
+      "equipment": "barbell",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/barbell-curl.svg",
+      "motionPath": "client/public/assets/exercise-motion/barbell-curl.svg"
+    },
+    {
+      "slug": "dumbbell-curl",
+      "name": "Dumbbell Curl",
+      "group": "biceps",
+      "equipment": "dumbbells",
+      "loopSeconds": 3.2,
+      "staticPath": "client/public/assets/exercise-illustrations/dumbbell-curl.svg",
+      "motionPath": "client/public/assets/exercise-motion/dumbbell-curl.svg"
+    },
+    {
+      "slug": "hammer-curl",
+      "name": "Hammer Curl",
+      "group": "biceps",
+      "equipment": "dumbbells",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/hammer-curl.svg",
+      "motionPath": "client/public/assets/exercise-motion/hammer-curl.svg"
+    },
+    {
+      "slug": "preacher-curl",
+      "name": "Preacher Curl",
+      "group": "biceps",
+      "equipment": "barbell",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/preacher-curl.svg",
+      "motionPath": "client/public/assets/exercise-motion/preacher-curl.svg"
+    },
+    {
+      "slug": "cable-triceps-pushdown",
+      "name": "Cable Triceps Pushdown",
+      "group": "triceps",
+      "equipment": "cable",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/cable-triceps-pushdown.svg",
+      "motionPath": "client/public/assets/exercise-motion/cable-triceps-pushdown.svg"
+    },
+    {
+      "slug": "overhead-triceps-extension",
+      "name": "Overhead Triceps Extension",
+      "group": "triceps",
+      "equipment": "dumbbells",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/overhead-triceps-extension.svg",
+      "motionPath": "client/public/assets/exercise-motion/overhead-triceps-extension.svg"
+    },
+    {
+      "slug": "skull-crusher",
+      "name": "Skull Crusher",
+      "group": "triceps",
+      "equipment": "barbell",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/skull-crusher.svg",
+      "motionPath": "client/public/assets/exercise-motion/skull-crusher.svg"
+    },
+    {
+      "slug": "close-grip-push-up",
+      "name": "Close-Grip Push-Up",
+      "group": "triceps",
+      "equipment": "bodyweight",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/close-grip-push-up.svg",
+      "motionPath": "client/public/assets/exercise-motion/close-grip-push-up.svg"
+    },
+    {
+      "slug": "squat",
+      "name": "Barbell Back Squat",
+      "group": "legs_glutes",
+      "equipment": "barbell",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/squat.svg",
+      "motionPath": "client/public/assets/exercise-motion/squat.svg"
+    },
+    {
+      "slug": "leg-press",
+      "name": "Leg Press",
+      "group": "legs_glutes",
+      "equipment": "machine",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/leg-press.svg",
+      "motionPath": "client/public/assets/exercise-motion/leg-press.svg"
+    },
+    {
+      "slug": "romanian-deadlift",
+      "name": "Romanian Deadlift",
+      "group": "legs_glutes",
+      "equipment": "barbell",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/romanian-deadlift.svg",
+      "motionPath": "client/public/assets/exercise-motion/romanian-deadlift.svg"
+    },
+    {
+      "slug": "walking-lunge",
+      "name": "Walking Lunge",
+      "group": "legs_glutes",
+      "equipment": "bodyweight",
+      "loopSeconds": 4.4,
+      "staticPath": "client/public/assets/exercise-illustrations/walking-lunge.svg",
+      "motionPath": "client/public/assets/exercise-motion/walking-lunge.svg"
+    },
+    {
+      "slug": "plank",
+      "name": "Forearm Plank",
+      "group": "core",
+      "equipment": "bodyweight",
+      "loopSeconds": 4,
+      "staticPath": "client/public/assets/exercise-illustrations/plank.svg",
+      "motionPath": "client/public/assets/exercise-motion/plank.svg"
+    },
+    {
+      "slug": "crunch",
+      "name": "Crunch",
+      "group": "core",
+      "equipment": "bodyweight",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/crunch.svg",
+      "motionPath": "client/public/assets/exercise-motion/crunch.svg"
+    },
+    {
+      "slug": "dead-bug",
+      "name": "Dead Bug",
+      "group": "core",
+      "equipment": "bodyweight",
+      "loopSeconds": 3.8,
+      "staticPath": "client/public/assets/exercise-illustrations/dead-bug.svg",
+      "motionPath": "client/public/assets/exercise-motion/dead-bug.svg"
+    },
+    {
+      "slug": "hanging-knee-raise",
+      "name": "Hanging Knee Raise",
+      "group": "core",
+      "equipment": "bodyweight",
+      "loopSeconds": 2.8,
+      "staticPath": "client/public/assets/exercise-illustrations/hanging-knee-raise.svg",
+      "motionPath": "client/public/assets/exercise-motion/hanging-knee-raise.svg"
+    },
+    {
+      "slug": "brisk-walking",
+      "name": "Brisk Walking",
+      "group": "cardio",
+      "equipment": "bodyweight",
+      "loopSeconds": 1.4,
+      "staticPath": "client/public/assets/exercise-illustrations/brisk-walking.svg",
+      "motionPath": "client/public/assets/exercise-motion/brisk-walking.svg"
+    },
+    {
+      "slug": "running",
+      "name": "Running",
+      "group": "cardio",
+      "equipment": "bodyweight",
+      "loopSeconds": 1.05,
+      "staticPath": "client/public/assets/exercise-illustrations/running.svg",
+      "motionPath": "client/public/assets/exercise-motion/running.svg"
+    },
+    {
+      "slug": "cycling",
+      "name": "Stationary Cycling",
+      "group": "cardio",
+      "equipment": "machine",
+      "loopSeconds": 1.65,
+      "staticPath": "client/public/assets/exercise-illustrations/cycling.svg",
+      "motionPath": "client/public/assets/exercise-motion/cycling.svg"
+    },
+    {
+      "slug": "rowing-machine",
+      "name": "Rowing Machine",
+      "group": "cardio",
+      "equipment": "machine",
+      "loopSeconds": 3.2,
+      "staticPath": "client/public/assets/exercise-illustrations/rowing-machine.svg",
+      "motionPath": "client/public/assets/exercise-motion/rowing-machine.svg"
+    }
+  ],
+  "files": [
+    {
+      "path": "client/public/assets/exercise-motion/barbell-bench-press.svg",
+      "bytes": 40757,
+      "sha256": "af60a84dd823258078730399f5c7b91d685ba91203813feda04d4044c1315009",
+      "animationChannels": 18
+    },
+    {
+      "path": "client/public/assets/exercise-motion/incline-dumbbell-press.svg",
+      "bytes": 34855,
+      "sha256": "16637f5ab782a529b733111018652a909df9be1009b2d36a0297e58aa0ec596a",
+      "animationChannels": 16
+    },
+    {
+      "path": "client/public/assets/exercise-motion/push-up.svg",
+      "bytes": 35765,
+      "sha256": "a1eb23ce44a68213e92bfc7a8c36674e5858ce95bc46222ac1860ee2de7e5465",
+      "animationChannels": 31
+    },
+    {
+      "path": "client/public/assets/exercise-motion/chest-press-machine.svg",
+      "bytes": 41602,
+      "sha256": "0689ade8feb309adc819ea3200c0b358b8954c399f9c0eca12facd82aacaa6d5",
+      "animationChannels": 18
+    },
+    {
+      "path": "client/public/assets/exercise-motion/lat-pulldown.svg",
+      "bytes": 43191,
+      "sha256": "79c4efce7744e53bfb80ed8e22106176360c810d923e2b515d60cdbdaf52b795",
+      "animationChannels": 19
+    },
+    {
+      "path": "client/public/assets/exercise-motion/pull-up.svg",
+      "bytes": 38820,
+      "sha256": "4e0efd11abed7cfd400e3cff9002b7a5effcb7bebb1fb29d6a07ee9c5eadc757",
+      "animationChannels": 26
+    },
+    {
+      "path": "client/public/assets/exercise-motion/seated-cable-row.svg",
+      "bytes": 48520,
+      "sha256": "76c0e23ed5cbec3209f34a6d1c10ceca864105e99da5dbb50b224746456ac008",
+      "animationChannels": 30
+    },
+    {
+      "path": "client/public/assets/exercise-motion/one-arm-dumbbell-row.svg",
+      "bytes": 28885,
+      "sha256": "dad9e13aa7b78c05d9126e5ca62430f4f299efce58d955dbe23c929281e99afa",
+      "animationChannels": 5
+    },
+    {
+      "path": "client/public/assets/exercise-motion/overhead-press.svg",
+      "bytes": 33055,
+      "sha256": "cb8405c5e60dd392dfa93188a8c9a946086148b04e50baf921d2edc5990d63b5",
+      "animationChannels": 19
+    },
+    {
+      "path": "client/public/assets/exercise-motion/lateral-raise.svg",
+      "bytes": 31919,
+      "sha256": "8d524c0eb00faed6c7dde8d1bd69949e1fd95b2a3976957686a048897a65407a",
+      "animationChannels": 19
+    },
+    {
+      "path": "client/public/assets/exercise-motion/rear-delt-fly.svg",
+      "bytes": 31857,
+      "sha256": "0ffe81189c745b0c047130a2e4a0dd9e736e6da023455cdab1ec9096268eed1a",
+      "animationChannels": 18
+    },
+    {
+      "path": "client/public/assets/exercise-motion/face-pull.svg",
+      "bytes": 36511,
+      "sha256": "2a5d6292aaa9497fd10990a397a948235f41500af94f2819e47a2a8f85a40260",
+      "animationChannels": 17
+    },
+    {
+      "path": "client/public/assets/exercise-motion/barbell-curl.svg",
+      "bytes": 30874,
+      "sha256": "92c09b81c033801a0e4709b4bffd19dacd4584da8503149e25b61253d893b64e",
+      "animationChannels": 13
+    },
+    {
+      "path": "client/public/assets/exercise-motion/dumbbell-curl.svg",
+      "bytes": 29272,
+      "sha256": "b0515f61989234a706ebbd59070d22b7546377eb3838aa319c033cdea5c235e1",
+      "animationChannels": 11
+    },
+    {
+      "path": "client/public/assets/exercise-motion/hammer-curl.svg",
+      "bytes": 29253,
+      "sha256": "168eed8d9938760a070f066696f2107cbee1514868684ba052711adf072fadaf",
+      "animationChannels": 11
+    },
+    {
+      "path": "client/public/assets/exercise-motion/preacher-curl.svg",
+      "bytes": 34285,
+      "sha256": "b1f8d8ec8e1179b0d5d655a1d153f73a814982a9ffc1528767acc033cf96500f",
+      "animationChannels": 12
+    },
+    {
+      "path": "client/public/assets/exercise-motion/cable-triceps-pushdown.svg",
+      "bytes": 35927,
+      "sha256": "fd6983a1a174da5e78f87e43439986c2949bbe68ae5a972f514899bef14addc0",
+      "animationChannels": 13
+    },
+    {
+      "path": "client/public/assets/exercise-motion/overhead-triceps-extension.svg",
+      "bytes": 26759,
+      "sha256": "0d765f21824245473e86e7d4123813c8e0efda06e90d4ed94a42fb4d55e676b8",
+      "animationChannels": 10
+    },
+    {
+      "path": "client/public/assets/exercise-motion/skull-crusher.svg",
+      "bytes": 34322,
+      "sha256": "3891dd94b76da27793edaceeac1f2495100ad86cc9e2918de976e1a28c389129",
+      "animationChannels": 12
+    },
+    {
+      "path": "client/public/assets/exercise-motion/close-grip-push-up.svg",
+      "bytes": 35800,
+      "sha256": "5fa28b32755d918e29df03a8558a6c84464733f1d8a0b98791fcdfff6b3c746b",
+      "animationChannels": 31
+    },
+    {
+      "path": "client/public/assets/exercise-motion/squat.svg",
+      "bytes": 42558,
+      "sha256": "1147fc1b3266509fdf0313ef3e2f3e284ff881aa43c2054d05f64817e684fb07",
+      "animationChannels": 39
+    },
+    {
+      "path": "client/public/assets/exercise-motion/leg-press.svg",
+      "bytes": 37168,
+      "sha256": "8e32d5166de5287e4b16941816b7b8a56a08e1b67b3677bc044efa30ead869ab",
+      "animationChannels": 14
+    },
+    {
+      "path": "client/public/assets/exercise-motion/romanian-deadlift.svg",
+      "bytes": 40239,
+      "sha256": "377b20e579d2eba6a4373c0ccb8143f95cdd2c8a4eb6fb997895a2ba2eb73909",
+      "animationChannels": 34
+    },
+    {
+      "path": "client/public/assets/exercise-motion/walking-lunge.svg",
+      "bytes": 36259,
+      "sha256": "7aa051fe7bb48489b5187a7c9caa53d3e44035533094d6877cfdef58bd51b738",
+      "animationChannels": 32
+    },
+    {
+      "path": "client/public/assets/exercise-motion/plank.svg",
+      "bytes": 33851,
+      "sha256": "57d34bf823456274a988bf7e06aefedd6739665b0030e6d3c2ef8a607fdd61c0",
+      "animationChannels": 25
+    },
+    {
+      "path": "client/public/assets/exercise-motion/crunch.svg",
+      "bytes": 33958,
+      "sha256": "e62aaea1c118381ad0b48fa32a7977edbf2f4f942d2ab93ebf74d4366db593c4",
+      "animationChannels": 25
+    },
+    {
+      "path": "client/public/assets/exercise-motion/dead-bug.svg",
+      "bytes": 34671,
+      "sha256": "8c2bd185bc5f174c9269a5974528ac65938e9c3636146b6a8d11e5b1d598bef5",
+      "animationChannels": 27
+    },
+    {
+      "path": "client/public/assets/exercise-motion/hanging-knee-raise.svg",
+      "bytes": 32445,
+      "sha256": "46b704f54cbbc6f692903a7bd1d23578163aa32636f317a92e18e2c2be3217f0",
+      "animationChannels": 10
+    },
+    {
+      "path": "client/public/assets/exercise-motion/brisk-walking.svg",
+      "bytes": 35433,
+      "sha256": "1fd0b3c22f314f82cc2353b050e297a226483a86306db47966853d31342fcbb9",
+      "animationChannels": 29
+    },
+    {
+      "path": "client/public/assets/exercise-motion/running.svg",
+      "bytes": 35719,
+      "sha256": "31154778727a973770865df610423844a642af309d7b14aab0a5fbcaf49989e7",
+      "animationChannels": 29
+    },
+    {
+      "path": "client/public/assets/exercise-motion/cycling.svg",
+      "bytes": 39617,
+      "sha256": "81a2873a3159fe4bb93e5415a7dac09acb3cc21e8e94a85cf3f12dea49a358f6",
+      "animationChannels": 17
+    },
+    {
+      "path": "client/public/assets/exercise-motion/rowing-machine.svg",
+      "bytes": 52452,
+      "sha256": "dee86918286beb6471cecc8da2f101b3667f992bd0c0f787f575de5e0738a902",
+      "animationChannels": 43
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/barbell-bench-press.svg",
+      "bytes": 18127,
+      "sha256": "62e0dd63bd009d197276d2c08a479ac75e3620fa39928886eba5e8855a00263d",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/incline-dumbbell-press.svg",
+      "bytes": 16003,
+      "sha256": "7745cd8908e093e1000c4209726ffe07f910b639310ada42ca7924b127ce7dde",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/push-up.svg",
+      "bytes": 12868,
+      "sha256": "6b015bb42bf2ded378f827493879b8c17e5b619fefca9dfc343a3dd2fac92690",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/chest-press-machine.svg",
+      "bytes": 18205,
+      "sha256": "f68b87abcfb362d208ea1ce41167ce851c7b2a39b66057ec90050af93f591f55",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/lat-pulldown.svg",
+      "bytes": 18939,
+      "sha256": "b6636486805335e7fa1313893c3dec0f48ebbb482424659cdc3f709c056db1fa",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/pull-up.svg",
+      "bytes": 14943,
+      "sha256": "4733b4e4eb0014c2207107ae4855dacb7a12e30b6d2656161a87d88344c37069",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/seated-cable-row.svg",
+      "bytes": 18592,
+      "sha256": "97fefe87b16bebc2d55030c689f9cd94833eac6beb84dc82fd81c138d9ed2eb8",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/one-arm-dumbbell-row.svg",
+      "bytes": 15025,
+      "sha256": "084f1b3a3ed3eabead247986de223945618081334db58cf839c7ba08abf1ee1d",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/overhead-press.svg",
+      "bytes": 14206,
+      "sha256": "fdba1b81bb7b04d9b3cbd7f7a1be06906bac3c8e3f690ad3e99ad42ce221b1a8",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/lateral-raise.svg",
+      "bytes": 14238,
+      "sha256": "575c20a6cfaa886d702f51863d2e4331ac941833d0fae6c966e584bedb7ec9d9",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/rear-delt-fly.svg",
+      "bytes": 14273,
+      "sha256": "db94553cd430958bfb9744780afd8acd81ee76bbf17b100fa438108352e3ffce",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/face-pull.svg",
+      "bytes": 16038,
+      "sha256": "9bd1c3510e90fa3f7a4db8bdfca7f9053106a2c6d3a5c48d110f2170882ee88b",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/barbell-curl.svg",
+      "bytes": 14242,
+      "sha256": "77854dc35d0b85f481840c2b599597e804395c286a9f5a0a79e243bd2ea6a62d",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/dumbbell-curl.svg",
+      "bytes": 14249,
+      "sha256": "f57e7b34fb4df6b4916c039d0f8dda0b1ae6177b2787c5fb691d7c1cb506fb26",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/hammer-curl.svg",
+      "bytes": 14238,
+      "sha256": "ba06f30b02225d75fef8ca9f4ae8de7b2f36e8deb8101f5e47315760661d98b9",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/preacher-curl.svg",
+      "bytes": 15999,
+      "sha256": "7fa1b15ea65a7dd76ba2defe48cc26a09503d618cfc651bf5367fdc325f64223",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/cable-triceps-pushdown.svg",
+      "bytes": 16453,
+      "sha256": "e8de857deb4e2ebb7431b693b2078d6620d1cfcd8795ea0dd5ee150993864a40",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/overhead-triceps-extension.svg",
+      "bytes": 13234,
+      "sha256": "5933a109e8d06a560ff9326927734f52bb39cc3b828a8f6dcf6964c2be4710e2",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/skull-crusher.svg",
+      "bytes": 16001,
+      "sha256": "b350997e8babaeba85e0597bbdebde78ea35dc00225ae7a8dbf41d468bf8fd75",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/close-grip-push-up.svg",
+      "bytes": 12889,
+      "sha256": "21068d606242ed9f4485cb2307b4ede0c36f7ad3c7e874933db138f2e80ed3ce",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/squat.svg",
+      "bytes": 14259,
+      "sha256": "a445daf4746d075072869333d9951e74bdc18989c69627b508209e2a18e764f3",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/leg-press.svg",
+      "bytes": 16514,
+      "sha256": "459b86dbf17b63b1857c0816ed0a35cb93441db72060794830d4582b439ef7e4",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/romanian-deadlift.svg",
+      "bytes": 13870,
+      "sha256": "7a9b1b5408e523a8941bf80f5a59039b15424d6b6759f43143cc77378dba56a1",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/walking-lunge.svg",
+      "bytes": 12608,
+      "sha256": "26999cb69b03442a645c4a5eb6f5a94f63e43566ceefff2456ce8d8b6ab212f0",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/plank.svg",
+      "bytes": 12865,
+      "sha256": "18ef319c20667f31613447038300b0d5c69e6a68c91162b7aec137f61490c10f",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/crunch.svg",
+      "bytes": 12888,
+      "sha256": "ac3ccdffa7114f38ce961d0c5286b5f84339793174a4d681efba1842f5971d3f",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/dead-bug.svg",
+      "bytes": 12860,
+      "sha256": "e10924305085ea3c914bd771c954bdd18fb3ec7430086b4f5093aa2798814750",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/hanging-knee-raise.svg",
+      "bytes": 14959,
+      "sha256": "d45ccf447d63ae353b2009b599c4f3b1589cabcfe2d60d0a9c8d95cb5c19e8b0",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/brisk-walking.svg",
+      "bytes": 12595,
+      "sha256": "6233394544d362b3d54b05201c6a29a718cdf5b8c3f9f4064f74a9fa4c9ead12",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/running.svg",
+      "bytes": 12606,
+      "sha256": "07760f72a0c9be87e25edce741971e2573a46f3fa9bf886a27890209d3b392ce",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/cycling.svg",
+      "bytes": 16689,
+      "sha256": "3d6ef93b11845d3ef1e64b9979c0fcfbb4887bc951f20555c4d96c5e9d8ec42f",
+      "animationChannels": 0
+    },
+    {
+      "path": "client/public/assets/exercise-illustrations/rowing-machine.svg",
+      "bytes": 17988,
+      "sha256": "b579d99df4167fee2a48da1a210b2b71721fde4763c60b6dbf08fcdd07511c4a",
+      "animationChannels": 0
+    }
+  ]
+}

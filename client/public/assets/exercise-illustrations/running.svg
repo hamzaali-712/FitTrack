@@ -1,29 +1,61 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 156" role="img" aria-labelledby="title description">
-  <title id="title">Running concept illustration</title>
-  <desc id="description">Running figure in mid-stride, with both feet above the ground. Unreviewed concept art.</desc>
-  <style>
-    .ground,.machine,.weight,.far,.near,.body{fill:none;stroke-linecap:round;stroke-linejoin:round}
-    .ground{stroke:#31515b;stroke-width:1.5}
-    .machine{stroke:#579499;stroke-width:3.5}
-    .far{stroke:#50a7ac;stroke-width:5}
-    .near{stroke:#9bd8df;stroke-width:6}
-    .body{stroke:#ede7e3;stroke-width:8}
-    .weight{stroke:#ffa62b;stroke-width:3}
-    .head{fill:#82c0cc;stroke:#ede7e3;stroke-width:2.5}
-  </style>
-  <defs>
-    <radialGradient id="halo" gradientTransform="translate(.5 .5) scale(1 .8) translate(-.5 -.5)">
-      <stop stop-color="#25535b"/>
-      <stop offset="1" stop-color="#10252e"/>
-    </radialGradient>
-  </defs>
-  <rect width="240" height="156" fill="url(#halo)"/>
-  <path class="ground" d="M20 132H220"/>
-  <path class="machine" d="M58 78h21 M51 87h13"/>
-  <path class="far" d="M120 82l-19 25-26-15-4 7"/>
-  <path class="far" d="M135 57l-18 14-14-7"/>
-  <path class="body" d="M122 83l17-28"/>
-  <path class="near" d="M124 84l28 6 9 23 9 1"/>
-  <path class="near" d="M142 57l11 16 18-10"/>
-  <circle class="head" cx="146" cy="43" r="9"/>
-</svg>
+<title id="title">Running concept illustration</title>
+<desc id="description">Running figure in mid-stride, with both feet above the ground. Unreviewed concept art.</desc>
+<style></style>
+<defs>
+<radialGradient id="stage" cx="50%" cy="36%" r="80%"><stop stop-color="#31535c"/><stop offset=".58" stop-color="#18363f"/><stop offset="1" stop-color="#0a1e29"/></radialGradient>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1c3741"/><stop offset="1" stop-color="#0d212b"/></linearGradient>
+<linearGradient id="skin" x1="0" y1=".15" x2="1" y2=".78"><stop stop-color="#9e583f"/><stop offset=".22" stop-color="#c6825d"/><stop offset=".47" stop-color="#f0bb8d"/><stop offset=".69" stop-color="#d99770"/><stop offset="1" stop-color="#a55b44"/></linearGradient>
+<linearGradient id="skinfar"><stop stop-color="#824a3b"/><stop offset=".48" stop-color="#c18a68"/><stop offset="1" stop-color="#9b6049"/></linearGradient>
+<linearGradient id="face" x1="0" y1=".1" x2="1" y2=".85"><stop stop-color="#aa634c"/><stop offset=".42" stop-color="#efbc92"/><stop offset=".72" stop-color="#dda37c"/><stop offset="1" stop-color="#a96350"/></linearGradient>
+<linearGradient id="shirt" x1="0" y1="0" x2="1" y2=".6"><stop stop-color="#102e3b"/><stop offset=".36" stop-color="#306578"/><stop offset=".61" stop-color="#244b5c"/><stop offset="1" stop-color="#102a37"/></linearGradient>
+<linearGradient id="shorts"><stop stop-color="#101b26"/><stop offset=".45" stop-color="#344853"/><stop offset="1" stop-color="#142430"/></linearGradient>
+<linearGradient id="hair" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#39404a"/><stop offset=".42" stop-color="#202933"/><stop offset="1" stop-color="#101721"/></linearGradient>
+<linearGradient id="shoe"><stop stop-color="#a3bac0"/><stop offset=".45" stop-color="#f2f7f4"/><stop offset="1" stop-color="#b6cbd0"/></linearGradient>
+<linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#75909c"/><stop offset=".35" stop-color="#d0dce0"/><stop offset=".5" stop-color="#607985"/><stop offset="1" stop-color="#344b59"/></linearGradient>
+<linearGradient id="rubber" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#50616a"/><stop offset=".4" stop-color="#263944"/><stop offset="1" stop-color="#152630"/></linearGradient>
+<linearGradient id="pad" x1="0" y1="0" x2=".05" y2="1"><stop stop-color="#536876"/><stop offset=".3" stop-color="#283f4c"/><stop offset="1" stop-color="#142630"/></linearGradient>
+<radialGradient id="shadow"><stop stop-color="#031019" stop-opacity=".7"/><stop offset="1" stop-color="#031019" stop-opacity="0"/></radialGradient>
+</defs><g transform="scale(.3333333333)"><rect width="720" height="468" fill="url(#stage)"/>
+<path d="M0 340H720V468H0Z" fill="url(#floor)"/>
+<path d="M0 340H720M0 388H720M0 439H720M80 468L270 340M295 468L330 340M425 468L390 340M640 468L450 340" fill="none" stroke="#779aa0" stroke-width="1" opacity=".13"/>
+<path d="M43 24V320M677 24V320" stroke="#97b8ba" opacity=".12" stroke-width="2"/>
+<path d="M45 25H675" stroke="#b4d5d3" stroke-width="1" opacity=".12"/>
+<path d="M34 34h29M34 34v29M686 34h-29M686 34v29" fill="none" stroke="#75c4be" stroke-width="2.5" opacity=".45"/><path d="M283.49 424C283.49 407.08 439.49 407.08 439.49 424C439.49 440.92 283.49 440.92 283.49 424Z" fill="url(#shadow)"></path><g transform="translate(368.22 248.87)"><g transform="rotate(12.22)"><g transform="scale(0.91 0.79)"><path d="M0-9Q-19-10-21 15 Q-22 35-15 53 L-11 94 Q-10 104 0 105 Q10 104 11 94 L15 53Q22 35 21 15 Q19-10 0-9Z" fill="url(#skinfar)" stroke="#995f49" stroke-width="1.1"/>
+<path d="M0-11Q-19-11-22 9 Q-26 28-20 58 Q0 66 20 58 Q25 29 22 9 Q19-11 0-11Z" fill="url(#shorts)" stroke="#142833" stroke-width="1.1"/>
+<path d="M-18 4Q-16 23-17 54" stroke="#6d9ba5" stroke-width="3" opacity=".75" fill="none"/><path d="M-19 57Q0 63 19 57" stroke="#92a7a8" stroke-width="1.4" fill="none" opacity=".8"/>
+<path d="M-7 67Q-9 81-5 94" stroke="#f6c19b" stroke-width="3" opacity=".55" fill="none" stroke-linecap="round"/></g></g></g><g transform="translate(351.57 325.79)"><g transform="rotate(17.61)"><g transform="scale(0.91 0.78)"><path d="M0-8Q-11-9-12 6 Q-18 23-13 48 Q-9 75-6 96 Q0 102 7 96 Q8 79 13 49 Q18 20 10 5 Q9-8 0-8Z" fill="url(#skinfar)" stroke="#995b47" stroke-width="1.1"/>
+<path d="M-7 9Q-10 28-5 57" fill="none" stroke="#f4bf97" stroke-width="3.1" opacity=".60" stroke-linecap="round"/>
+<path d="M-7 82L-7 96Q0 103 8 96L8 82Q0 85-7 82Z" fill="#d3e3df" stroke="#9eafb0" stroke-width="1"/>
+<path d="M-6 86H7" stroke="#375c67" stroke-width="2"/></g></g></g><g transform="translate(327.88 406.8)"><g transform="rotate(-87.2)"><g transform="scale(0.74 0.39)"><path d="M-10-7 Q-15 1-13 25 L-13 71 Q-13 91-5 99 Q3 106 12 99 Q18 91 16 73 L11 43 Q9 16 8-5Z" fill="url(#shoe)" stroke="#82999e" stroke-width="1.5"/>
+<path d="M-12 79Q0 90 16 79L16 93Q0 108-13 93Z" fill="#304b56"/><path d="M-8 25L8 25M-8 34L9 34M-7 43L10 43M-7 52L11 52" stroke="#5d7b85" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M-10 64L-3 71 10 61" stroke="#1d9c91" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><g transform="translate(398.64 151.18)"><g transform="rotate(-17.31)"><g transform="scale(0.91 0.62)"><path d="M0-13Q-12-12-16 5 Q-19 22-13 47 Q-9 73-9 99 Q-7 106 0 106 Q9 106 10 99 Q9 73 14 48 Q21 21 15 5 Q12-12 0-13Z" fill="url(#skinfar)" stroke="#965b49" stroke-width="1.1"/>
+<path d="M-9 10Q-14 27-8 50 Q-5 62-5 76" fill="none" stroke="#f7c8a3" opacity=".55" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M8 33Q11 52 5 76" stroke="#b57155" stroke-width="1.6" fill="none" opacity=".65"/><path d="M-7 94Q0 90 7 94" fill="none" stroke="#aa694f" stroke-width="1.2"/></g></g></g><g transform="translate(416.98 210.05)"><g transform="rotate(-45.93)"><g transform="scale(0.91 0.55)"><path d="M0-7Q-10-9-10 5 Q-16 18-12 41 Q-8 74-6 96 Q0 103 7 96 Q8 74 13 40 Q17 17 10 5 Q9-9 0-7Z" fill="url(#skinfar)" stroke="#a3664d" stroke-width="1"/>
+<path d="M-7 12Q-9 29-5 49 L-3 81" fill="none" stroke="#f7c49c" stroke-width="2.8" opacity=".55" stroke-linecap="round"/>
+<path d="M6 47L3 85" fill="none" stroke="#aa6d50" stroke-width="1.1" opacity=".66"/></g></g></g><g transform="translate(360 250.98)"><g transform="rotate(13.86)"><g transform="scale(0.71 0.71)"><path d="M-21-13Q0-5 21-13 L24 15 Q17 27 2 27 Q-12 29-24 15Z" fill="url(#shorts)" stroke="#12232d" stroke-width="1.2"/><path d="M-20-8Q0-3 20-8" stroke="#778c93" stroke-width="1.3" fill="none"/><path d="M0-4v27" stroke="#0f222e" stroke-width="1.4" opacity=".7"/></g></g></g><g transform="translate(385.51 148.82)"><g transform="rotate(14.02)"><g transform="scale(0.71 1.05)"><path d="M-13 -7 Q-29 1 -35 13 Q-40 22 -32 41 L-24 66 Q-19 79 -20 91 Q-18 102 0 104 Q18 104 20 91 Q19 79 24 66 L32 41 Q40 22 35 13 Q29 1 13-7 Q8 9 0 11 Q-8 9-13-7Z" fill="url(#shirt)" stroke="#152c38" stroke-width="1.3"/>
+<path d="M-13-7 Q-9 8 0 12 Q10 8 13-7 L24-3 Q15 22 0 22 Q-15 22-24-3Z" fill="#132f3b" opacity=".7"/>
+<path d="M-32 17 Q-15 9 -3 19 L-2 38 Q-20 40-31 30M32 17 Q15 9 3 19 L2 38 Q20 40 31 30" fill="#4f8391" opacity=".45"/>
+<path d="M-30 39 Q-23 58-20 73 M30 39 Q23 58 20 73 M-10 55 Q0 60 10 55 M-9 69 Q0 72 9 69 M-8 84 Q0 87 8 84" fill="none" stroke="#102e3b" stroke-width="1.7" opacity=".65"/>
+<path d="M-33 12Q-28 8-24 7M32 12Q27 8 23 7 M-18 92Q0 98 18 92" fill="none" stroke="#83bdc1" stroke-width="1.8" opacity=".70"/>
+<path d="M-7 29h14" stroke="#53ddc5" stroke-width="2.6" stroke-linecap="round"/></g></g></g><g transform="translate(388.12 138.34)"><g transform="rotate(13.86)"><g transform="scale(0.82 0.82)"><path d="M-12 -17Q-9 5-19 14 Q0 24 19 14 Q9 5 12-17Z" fill="url(#skin)" stroke="#a66550" stroke-width="1"/></g></g></g><g transform="translate(395.1 110.4)"><g transform="rotate(13.86)"><g transform="scale(0.87 0.87)"><path d="M-21-17Q-17-29-1-30 Q14-29 18-19 L19-6 25 2 19 6 19 12 Q17 20 5 22 Q-9 23-16 14 L-19 5Z" fill="url(#face)" stroke="#9c644e" stroke-width="1.2"/>
+<path d="M-18-2Q-27-23-14-31 Q-2-39 12-34 Q25-36 26-27 Q25-23 19-20 Q3-16-6-20 Q-13-17-14-4Z" fill="url(#hair)" stroke="#17222b" stroke-width="1.3"/>
+<path d="M-15-27Q1-35 16-28 M-8-30Q4-34 20-28" fill="none" stroke="#63717b" stroke-width="1.1" opacity=".55"/>
+<path d="M7-10q5-3 10 0" stroke="#332d33" stroke-width="2.7" fill="none" stroke-linecap="round"/>
+<path d="M7-5q5-3 10 0q-4 3-10 0" fill="#faeada"/><ellipse cx="14" cy="-5" rx="2" ry="2.7" fill="#293941"/>
+<path d="M10 11q4 1 9-1" stroke="#8d4b41" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<ellipse cx="-12" cy="1" rx="5.3" ry="8" fill="url(#skin)" stroke="#a0634c" stroke-width="1.1"/><path d="M-13-3q5-2 3 6" stroke="#a26651" stroke-width="1.2" fill="none"/></g></g></g><g transform="translate(351.78 253.08)"><g transform="rotate(-64.97)"><g transform="scale(0.99 0.73)"><path d="M0-9Q-19-10-21 15 Q-22 35-15 53 L-11 94 Q-10 104 0 105 Q10 104 11 94 L15 53Q22 35 21 15 Q19-10 0-9Z" fill="url(#skin)" stroke="#995f49" stroke-width="1.1"/>
+<path d="M0-11Q-19-11-22 9 Q-26 28-20 58 Q0 66 20 58 Q25 29 22 9 Q19-11 0-11Z" fill="url(#shorts)" stroke="#142833" stroke-width="1.1"/>
+<path d="M-18 4Q-16 23-17 54" stroke="#6d9ba5" stroke-width="3" opacity=".75" fill="none"/><path d="M-19 57Q0 63 19 57" stroke="#92a7a8" stroke-width="1.4" fill="none" opacity=".8"/>
+<path d="M-7 67Q-9 81-5 94" stroke="#f6c19b" stroke-width="3" opacity=".55" fill="none" stroke-linecap="round"/></g></g></g><g transform="translate(418.3 284.15)"><g transform="rotate(20.19)"><g transform="scale(0.99 0.75)"><path d="M0-8Q-11-9-12 6 Q-18 23-13 48 Q-9 75-6 96 Q0 102 7 96 Q8 79 13 49 Q18 20 10 5 Q9-8 0-8Z" fill="url(#skin)" stroke="#995b47" stroke-width="1.1"/>
+<path d="M-7 9Q-10 28-5 57" fill="none" stroke="#f4bf97" stroke-width="3.1" opacity=".60" stroke-linecap="round"/>
+<path d="M-7 82L-7 96Q0 103 8 96L8 82Q0 85-7 82Z" fill="#d3e3df" stroke="#9eafb0" stroke-width="1"/>
+<path d="M-6 86H7" stroke="#375c67" stroke-width="2"/></g></g></g><g transform="translate(392.44 360.89)"><g transform="rotate(-87.2)"><g transform="scale(0.74 0.39)"><path d="M-10-7 Q-15 1-13 25 L-13 71 Q-13 91-5 99 Q3 106 12 99 Q18 91 16 73 L11 43 Q9 16 8-5Z" fill="url(#shoe)" stroke="#82999e" stroke-width="1.5"/>
+<path d="M-12 79Q0 90 16 79L16 93Q0 108-13 93Z" fill="#304b56"/><path d="M-8 25L8 25M-8 34L9 34M-7 43L10 43M-7 52L11 52" stroke="#5d7b85" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M-10 64L-3 71 10 61" stroke="#1d9c91" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></g></g><g transform="translate(369.32 158.68)"><g transform="rotate(17.82)"><g transform="scale(0.99 0.6)"><path d="M0-13Q-12-12-16 5 Q-19 22-13 47 Q-9 73-9 99 Q-7 106 0 106 Q9 106 10 99 Q9 73 14 48 Q21 21 15 5 Q12-12 0-13Z" fill="url(#skin)" stroke="#965b49" stroke-width="1.1"/>
+<path d="M-9 10Q-14 27-8 50 Q-5 62-5 76" fill="none" stroke="#f7c8a3" opacity=".55" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M8 33Q11 52 5 76" stroke="#b57155" stroke-width="1.6" fill="none" opacity=".65"/><path d="M-7 94Q0 90 7 94" fill="none" stroke="#aa694f" stroke-width="1.2"/></g></g></g><g transform="translate(350.98 215.76)"><g transform="rotate(-45.93)"><g transform="scale(0.99 0.55)"><path d="M0-7Q-10-9-10 5 Q-16 18-12 41 Q-8 74-6 96 Q0 103 7 96 Q8 74 13 40 Q17 17 10 5 Q9-9 0-7Z" fill="url(#skin)" stroke="#a3664d" stroke-width="1"/>
+<path d="M-7 12Q-9 29-5 49 L-3 81" fill="none" stroke="#f7c49c" stroke-width="2.8" opacity=".55" stroke-linecap="round"/>
+<path d="M6 47L3 85" fill="none" stroke="#aa6d50" stroke-width="1.1" opacity=".66"/></g></g></g><g transform="translate(456.85 248.64)"><g transform="rotate(-45.93)"><g transform="scale(0.91 0.91)"><path d="M-7-10 Q-11-7-10 2 L-8 12 Q-4 17 5 13 Q10 11 10 4 L9-4 Q6-12-7-10Z" fill="url(#skin)" stroke="#a2674d" stroke-width="1"/>
+<path d="M-5 0H6 M-5 4H7 M-4 8H5" stroke="#a2664e" stroke-width="1" opacity=".8" stroke-linecap="round"/><path d="M-9-3q5-3 8 2l-2 5" fill="none" stroke="#f2bf98" stroke-width="2" stroke-linecap="round"/></g></g></g><g transform="translate(390.84 254.35)"><g transform="rotate(-45.93)"><g transform="scale(0.99 0.99)"><path d="M-7-10 Q-11-7-10 2 L-8 12 Q-4 17 5 13 Q10 11 10 4 L9-4 Q6-12-7-10Z" fill="url(#skin)" stroke="#a2674d" stroke-width="1"/>
+<path d="M-5 0H6 M-5 4H7 M-4 8H5" stroke="#a2664e" stroke-width="1" opacity=".8" stroke-linecap="round"/><path d="M-9-3q5-3 8 2l-2 5" fill="none" stroke="#f2bf98" stroke-width="2" stroke-linecap="round"/></g></g></g></g></svg>

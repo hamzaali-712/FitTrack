@@ -1,0 +1,31 @@
+{
+  "project": "FitTrack",
+  "size": "360 x 620",
+  "artwork": "Static original vector illustrations; clothed stylized models",
+  "files": [
+    {
+      "file": "client/public/assets/landing/anatomy-female-back.svg",
+      "bytes": 19855,
+      "sha256": "f047e47ec0450fc6694badd777ef784f1e9248ce5a45c4b61027bb1a88c56ce2",
+      "dropInReplacement": false
+    },
+    {
+      "file": "client/public/assets/landing/anatomy-female.svg",
+      "bytes": 23886,
+      "sha256": "d09a86f8bfd5eb6e19f3babd98b1c7292fa5b074f35057dcc78654098fd54ecb",
+      "dropInReplacement": true
+    },
+    {
+      "file": "client/public/assets/landing/anatomy-male-back.svg",
+      "bytes": 19359,
+      "sha256": "d3dc3a9ea3251057b550b95e2da0aa4bcd76f06d434090d344c2489ee396a857",
+      "dropInReplacement": false
+    },
+    {
+      "file": "client/public/assets/landing/anatomy-male.svg",
+      "bytes": 23460,
+      "sha256": "328fa775216fb9c01438d1cc87d78d6a82515efbe0be8956b3ed5e5b86e77ec2",
+      "dropInReplacement": true
+    }
+  ]
+}
