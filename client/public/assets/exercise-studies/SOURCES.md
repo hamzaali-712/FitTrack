@@ -1,12 +1,10 @@
 # Exercise SVG studies
 
-These are original, simplified vector movement studies created for FitTrack. They do not reuse OpenGym3D artwork, GLB files, pose definitions, or animation keyframes.
+This set contains 25 updated, original shaded vector movement studies created for FitTrack. The existing manifest and its 24 published-name references, plus 1 draft-name reference, are preserved. No OpenGym3D artwork, GLB files, pose definitions or animation keyframes were copied.
 
-- The 24 names marked `published` are listed in the OpenGym3D v1 exercise-pack listing at the pinned repository revision below.
-- `Kettlebell Swing` is based only on a draft exercise definition in that same repository; it is not represented as one of the published 24-pack animations.
-- Source reference: [OpenGym3D at revision ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae](https://github.com/AssiamahS/opengym3d/tree/ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae).
-- Published-name reference: [v1 exercise-pack listing](https://github.com/AssiamahS/opengym3d/blob/ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae/dist/GUMROAD_LISTING.md); draft-name reference: [Kettlebell Swing definition](https://github.com/AssiamahS/opengym3d/blob/ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae/exercises/kettlebell_swing.json).
-- These files are supplementary concept art, not exercise instructions, biomechanical validation, or substitutes for the licensed realistic 3D model and independently reviewed clip required by the product specification.
-- Each SVG includes an accessible title and description. Reduced-motion mode displays an unanimated copy of the opening pose. The drawings remain unreviewed concept art.
+- Name/reference provenance: [OpenGym3D pinned repository revision](https://github.com/AssiamahS/opengym3d/tree/ea3a60130fdcfb3c4771e44d09f84ebab4ee9bae), as recorded in FitTrack's original manifest.
+- Kettlebell Swing remains a repository draft reference, not listed as a published animation.
+- Original portrait-ratio (240 × 250) filenames and accessible title/description are retained. Native SVG SMIL loops and stationary reduced-motion fallbacks are self-contained.
+- All artworks remain supplemental, unreviewed concept art. They are not exercise-form instructions or medically or professionally approved demos.
 
-Regenerate from the project root with `npm run generate:exercise-svg`.
+To regenerate the replacement art use the supplied offline Python source in the ZIP (see README). The previous repository generator creates the legacy stick-figure artwork and would overwrite these files.
