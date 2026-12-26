@@ -38,6 +38,9 @@ export async function apiRequest(
   }
 
   if (!response.ok) {
+    if (response.status === 401 && path !== "/auth/session" && !path.endsWith("/login")) {
+      window.dispatchEvent(new Event("fittrack:unauthenticated"));
+    }
     throw new ApiClientError({
       status: response.status,
       code: payload?.error?.code ?? "REQUEST_FAILED",

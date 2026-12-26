@@ -6,6 +6,7 @@ import { MongoMemoryReplSet } from "mongodb-memory-server";
 import { createApp } from "../server/src/app.js";
 import { seedExerciseCatalog } from "../server/src/catalog/exerciseSeed.js";
 import { connectDatabase } from "../server/src/db/connect.js";
+import { provisionAccounts, seedAccountsInput } from "../server/src/auth/provisionAccounts.js";
 
 const port = Number(process.env.FITTRACK_E2E_PORT ?? 5189);
 const dist = fileURLToPath(new URL("../client/dist/", import.meta.url));
@@ -13,6 +14,7 @@ const database = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
 try {
   await connectDatabase(database.getUri("fittrack_workout_e2e"));
   await seedExerciseCatalog();
+  await provisionAccounts(seedAccountsInput({ nodeEnv: "test", mongoUri: database.getUri("fittrack_workout_e2e") }, {}, true));
 } catch (error) {
   await mongoose.disconnect();
   await database.stop();

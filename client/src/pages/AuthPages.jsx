@@ -80,7 +80,12 @@ function AccountFrame({ eyebrow, title, children, footer }) {
   );
 }
 
-export function LoginPage() {
+function loginDestination(user, from) {
+  if (user.role === "admin") return "/admin";
+  return from?.startsWith("/") && !from.startsWith("//") && !from.startsWith("/admin") ? from : "/profile";
+}
+
+export function LoginPage({ admin = false }) {
   const { signIn, user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -89,16 +94,16 @@ export function LoginPage() {
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    if (user) navigate("/profile", { replace: true });
-  }, [navigate, user]);
+    if (user) navigate(loginDestination(user, location.state?.from?.pathname), { replace: true });
+  }, [navigate, user, location.state]);
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError(null);
     setPending(true);
     try {
-      await signIn(values);
-      navigate(location.state?.from?.pathname ?? "/profile", { replace: true });
+      const signedIn = await signIn(values, admin);
+      navigate(loginDestination(signedIn, location.state?.from?.pathname), { replace: true });
     } catch (requestError) {
       setError(requestError);
     } finally {
@@ -108,9 +113,10 @@ export function LoginPage() {
 
   return (
     <AccountFrame
-      eyebrow="Welcome back"
-      title="Sign in to FitTrack."
-      footer={<>New to FitTrack? <Link to="/register">Create an account</Link></>}
+      eyebrow={admin ? "Admin portal" : "User portal"}
+      title={admin ? "Administrator sign in." : "Sign in to FitTrack."}
+      footer={admin ? <Link to="/login">User sign in</Link>
+        : <>New to FitTrack? <Link to="/register">Create an account</Link><br /><Link to="/admin/login">Administrator sign in</Link></>}
     >
       <form className="account-form" onSubmit={handleSubmit}>
         {error ? <p className="account-error" role="alert">{getErrorMessage(error)}</p> : null}
@@ -151,7 +157,7 @@ export function RegisterPage() {
   const form = useInvalidFieldFocus(error);
 
   useEffect(() => {
-    if (user) navigate("/profile", { replace: true });
+    if (user) navigate(user.role === "admin" ? "/admin" : "/profile", { replace: true });
   }, [navigate, user]);
 
   async function handleSubmit(event) {
@@ -213,7 +219,7 @@ export function RegisterPage() {
           type="password"
           value={values.password}
         />
-        <span className="input-hint" id="register-password-hint">Use 8–128 characters.</span>
+        <span className="input-hint" id="register-password-hint">Use at least 8 characters, up to 72 UTF-8 bytes.</span>
         <FieldError error={error} field="password" inputId="register-password" />
         <button className="button button-primary account-submit" disabled={pending} type="submit">
           {pending ? "Creating account…" : "Create account"}
@@ -328,6 +334,7 @@ export function ProfilePage() {
           <Link className="profile-library-link" to="/dashboard">Dashboard</Link>
           <Link className="profile-library-link" to="/progress">Progress</Link>
           <Link className="profile-library-link" to="/workout/active">Resume workout</Link>
+          {user.role === "admin" ? <Link className="profile-library-link" to="/admin">Admin portal</Link> : null}
           <span className="profile-greeting">Hi, {user.name}</span>
           <button className="button button-secondary" disabled={logoutPending} onClick={handleLogout} type="button">
             {logoutPending ? "Signing out…" : "Sign out"}

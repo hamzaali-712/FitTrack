@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
+import { AdminPage } from "./pages/AdminPage.jsx";
 import ProtectedRoute from "./auth/ProtectedRoute.jsx";
 import { ExerciseDetailPage, ExerciseLibraryPage } from "./pages/ExercisePages.jsx";
 import { LoginPage, ProfilePage, RegisterPage } from "./pages/AuthPages.jsx";
@@ -874,6 +875,8 @@ export default function App() {
         <Routes>
           <Route element={<LandingPage />} path="/" />
           <Route element={<LoginPage />} path="/login" />
+          <Route element={<LoginPage admin />} path="/admin/login" />
+          <Route element={<ProtectedRoute roles={["admin"]}><AdminPage /></ProtectedRoute>} path="/admin" />
           <Route element={<RegisterPage />} path="/register" />
           <Route
             element={

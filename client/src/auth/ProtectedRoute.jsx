@@ -1,7 +1,7 @@
-import { Navigate, useLocation } from "react-router-dom";
+import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext.jsx";
 
-export default function ProtectedRoute({ children }) {
+export default function ProtectedRoute({ children, roles }) {
   const { authError, loading, user } = useAuth();
   const location = useLocation();
 
@@ -25,7 +25,18 @@ export default function ProtectedRoute({ children }) {
     );
   }
   if (!user) {
-    return <Navigate replace state={{ from: location }} to="/login" />;
+    return <Navigate replace state={{ from: location }} to={roles?.includes("admin") ? "/admin/login" : "/login"} />;
+  }
+  if (roles && !roles.includes(user.role)) {
+    return (
+      <main className="account-page">
+        <section className="account-card" aria-labelledby="forbidden-title">
+          <h1 id="forbidden-title">Access restricted</h1>
+          <p>This portal is available to administrators.</p>
+          <Link className="button button-secondary" to="/profile">Return to your account</Link>
+        </section>
+      </main>
+    );
   }
   return children;
 }

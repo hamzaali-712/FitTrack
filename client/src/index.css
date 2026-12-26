@@ -3334,3 +3334,8 @@ h1, h2, h3, h4, p {
   .exercise-art-thumbnail { flex-basis: 2.75rem; }
   .plan-version-conflict .plan-actions { flex-wrap: wrap; }
 }
+
+.admin-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 1rem; margin-top: 2rem; }
+.admin-metrics > div { padding: 1.25rem; border: 1px solid currentColor; border-radius: 12px; }
+.admin-metrics dt { font-weight: 600; }
+.admin-metrics dd { margin: .5rem 0 0; font-size: 2rem; font-weight: 700; }

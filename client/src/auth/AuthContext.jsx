@@ -8,6 +8,12 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState("");
 
+  useEffect(() => {
+    const onExpired = () => { setUser(null); setAuthError(""); };
+    window.addEventListener("fittrack:unauthenticated", onExpired);
+    return () => window.removeEventListener("fittrack:unauthenticated", onExpired);
+  }, []);
+
   const fetchCsrfToken = useCallback(async () => getCsrfToken(), []);
 
   useEffect(() => {
@@ -36,9 +42,9 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const signIn = useCallback(async (credentials) => {
+  const signIn = useCallback(async (credentials, admin = false) => {
     const csrfToken = await fetchCsrfToken();
-    const data = await apiRequest("/auth/login", {
+    const data = await apiRequest(admin ? "/auth/admin/login" : "/auth/login", {
       method: "POST",
       body: credentials,
       csrfToken,
