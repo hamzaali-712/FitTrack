@@ -54,6 +54,16 @@ The JWT signing key is domain-separated from the existing `AUTH_HMAC_SECRET`; ke
 
 ### Default demo logins
 
+For a real database, create a private Admin account with:
+
+```powershell
+npm run provision:admin
+```
+
+This explicit operator command uses the configured `MONGODB_URI`, generates a private password, and saves it to the git-ignored `.env.admin.local` file. It never runs at startup and never promotes or resets a conflicting existing account. Rerunning it reuses that private credential file. `ADMIN_EMAIL` and `ADMIN_PASSWORD` can be supplied for the first run; custom passwords must have at least 15 characters. Keep `.env.admin.local` private and store its credentials in your password manager.
+
+Changing the workspace `.env` does **not** change Render. For the deployed backend, update `MONGODB_URI` under the service's **Environment** settings and choose **Save and deploy**. Do not change `AUTH_HMAC_SECRET` or `APP_ORIGIN` as part of a database URI update. A different database does not automatically contain accounts or workout records from the previous database; preserve the old database if records need to be migrated. [Render environment-variable instructions](https://render.com/docs/configure-environment-variables)
+
 These public credentials are for an **explicitly seeded local demo only**. They are never installed automatically.
 
 | Portal | Login username (email) | Password |
@@ -85,6 +95,8 @@ npm run test:deployment-smoke
 npm run test:db
 npm run build
 ```
+
+The full Node suite runs database fixtures sequentially to limit memory use. For a low-memory Windows machine, run browser checks with `npm run test:e2e -- --workers=1`.
 
 `npm run test:db` starts an ephemeral MongoDB replica set through `mongodb-memory-server` and verifies critical indexes, connection, and a temporary document write. Its first run downloads a MongoDB binary to the local package cache. `npm run test:auth` tests authentication/profile endpoints and `npm run test:exercises` tests catalog seed, search, filters, and details, each against an ephemeral replica set. These checks do not verify production Atlas access. `npm run smoke:deployment` makes read-only checks against `FITTRACK_DEPLOYMENT_URL` (SPA root, liveness, readiness, and anonymous session denial); it requires an HTTPS origin except for loopback testing and does not create user data.
 
