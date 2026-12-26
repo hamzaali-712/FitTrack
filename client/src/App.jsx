@@ -1,4 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ThemeProvider, useTheme } from "./theme/ThemeContext.jsx";
+import PortalLayout from "./components/PortalLayout.jsx";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthContext.jsx";
 import { AdminPage } from "./pages/AdminPage.jsx";
@@ -14,41 +16,6 @@ import { DashboardPage, ProgressPage } from "./pages/AnalyticsPages.jsx";
 /* ------------------------------------------------------------------ */
 /*  Theme Context                                                      */
 /* ------------------------------------------------------------------ */
-
-const ThemeContext = createContext({ theme: "dark", toggleTheme: () => {} });
-
-function useTheme() {
-  return useContext(ThemeContext);
-}
-
-function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem("fittrack-theme") || "dark";
-    } catch {
-      return "dark";
-    }
-  });
-
-  useEffect(() => {
-    document.documentElement.setAttribute("data-theme", theme);
-    try {
-      localStorage.setItem("fittrack-theme", theme);
-    } catch {
-      /* storage unavailable */
-    }
-  }, [theme]);
-
-  const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  }, []);
-
-  return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /*  Scroll Animation Hook                                              */
@@ -878,86 +845,18 @@ export default function App() {
           <Route element={<LoginPage admin />} path="/admin/login" />
           <Route element={<ProtectedRoute roles={["admin"]}><AdminPage /></ProtectedRoute>} path="/admin" />
           <Route element={<RegisterPage />} path="/register" />
-          <Route
-            element={
-              <ProtectedRoute>
-                <ExerciseLibraryPage />
-              </ProtectedRoute>
-            }
-            path="/exercises"
-          />
-          <Route
-            element={
-              <ProtectedRoute>
-                <ExerciseDetailPage />
-              </ProtectedRoute>
-            }
-            path="/exercises/:exerciseId"
-          />
-          <Route
-            element={
-              <ProtectedRoute>
-                <ProfilePage />
-              </ProtectedRoute>
-            }
-            path="/profile"
-          />
-          <Route
-            element={
-              <ProtectedRoute>
-                <PlansPage />
-              </ProtectedRoute>
-            }
-            path="/plans"
-          />
-          <Route
-            element={
-              <ProtectedRoute>
-                <PlanDetailPage />
-              </ProtectedRoute>
-            }
-            path="/plans/:planId"
-          />
-          <Route
-            element={
-              <ProtectedRoute>
-                <WorkoutPage />
-              </ProtectedRoute>
-            }
-            path="/workout/:sessionId"
-          />
-          <Route
-            element={
-              <ProtectedRoute>
-                <HistoryPage />
-              </ProtectedRoute>
-            }
-            path="/history"
-          />
-          <Route
-            element={
-              <ProtectedRoute>
-                <HistoryDetailPage />
-              </ProtectedRoute>
-            }
-            path="/history/:sessionId"
-          />
-          <Route
-            element={
-              <ProtectedRoute>
-                <DashboardPage />
-              </ProtectedRoute>
-            }
-            path="/dashboard"
-          />
-          <Route
-            element={
-              <ProtectedRoute>
-                <ProgressPage />
-              </ProtectedRoute>
-            }
-            path="/progress"
-          />
+          <Route element={<ProtectedRoute><PortalLayout /></ProtectedRoute>}>
+            <Route element={<ExerciseLibraryPage />} path="/exercises" />
+            <Route element={<ExerciseDetailPage />} path="/exercises/:exerciseId" />
+            <Route element={<ProfilePage />} path="/profile" />
+            <Route element={<PlansPage />} path="/plans" />
+            <Route element={<PlanDetailPage />} path="/plans/:planId" />
+            <Route element={<WorkoutPage />} path="/workout/:sessionId" />
+            <Route element={<HistoryPage />} path="/history" />
+            <Route element={<HistoryDetailPage />} path="/history/:sessionId" />
+            <Route element={<DashboardPage />} path="/dashboard" />
+            <Route element={<ProgressPage />} path="/progress" />
+          </Route>
           <Route element={<NotFound />} path="*" />
         </Routes>
       </AuthProvider>

@@ -254,14 +254,13 @@ function profilePayload(values) {
 }
 
 export function ProfilePage() {
-  const { signOut, updateProfile, user } = useAuth();
-  const navigate = useNavigate();
+  const { updateProfile, user } = useAuth();
   const [values, setValues] = useState(() => profileFromUser(user));
   const [loadError, setLoadError] = useState("");
+  const [loadingProfile, setLoadingProfile] = useState(true);
   const [saveMessage, setSaveMessage] = useState("");
   const [saveError, setSaveError] = useState(null);
   const [pending, setPending] = useState(false);
-  const [logoutPending, setLogoutPending] = useState(false);
   const form = useInvalidFieldFocus(saveError);
 
   useEffect(() => {
@@ -272,7 +271,8 @@ export function ProfilePage() {
       })
       .catch((error) => {
         if (active) setLoadError(getErrorMessage(error));
-      });
+      })
+      .finally(() => { if (active) setLoadingProfile(false); });
     return () => {
       active = false;
     };
@@ -308,143 +308,57 @@ export function ProfilePage() {
     }
   }
 
-  async function handleLogout() {
-    setLogoutPending(true);
-    setSaveError(null);
-    try {
-      await signOut();
-      navigate("/login", { replace: true });
-    } catch (error) {
-      setSaveError(error);
-    } finally {
-      setLogoutPending(false);
-    }
-  }
-
   return (
-    <main className="account-page profile-page">
-      <header className="account-header">
-        <Link className="wordmark" to="/">
-          <span aria-hidden="true" className="wordmark-mark"><span /><span /><span /></span>
-          <span>FitTrack</span>
-        </Link>
-        <div className="profile-header-actions">
-          <Link className="profile-library-link" to="/exercises">Exercise library</Link>
-          <Link className="profile-library-link" to="/plans">Workout plans</Link>
-          <Link className="profile-library-link" to="/dashboard">Dashboard</Link>
-          <Link className="profile-library-link" to="/progress">Progress</Link>
-          <Link className="profile-library-link" to="/workout/active">Resume workout</Link>
-          {user.role === "admin" ? <Link className="profile-library-link" to="/admin">Admin portal</Link> : null}
-          <span className="profile-greeting">Hi, {user.name}</span>
-          <button className="button button-secondary" disabled={logoutPending} onClick={handleLogout} type="button">
-            {logoutPending ? "Signing out…" : "Sign out"}
-          </button>
-        </div>
+    <main className="application-page profile-page">
+      <header className="portal-page-heading">
+        <p className="eyebrow">Account settings</p>
+        <h1>Profile and preferences</h1>
+        <p>Make FitTrack work for the way you train.</p>
       </header>
-      <section aria-labelledby="profile-title" className="profile-card">
-        <p className="eyebrow">Your account</p>
-        <h1 id="profile-title">Profile and preferences</h1>
-        <p className="section-description">
-          Set preferences for your FitTrack experience. Physical details are optional.
-        </p>
-        <p className="profile-email">{user.email}</p>
-        {loadError ? <p className="account-error" role="alert">{loadError}</p> : null}
-        <form className="account-form profile-form" onSubmit={handleSubmit} ref={form}>
-          <label htmlFor="profile-name">Name</label>
-          <input
-            {...fieldErrorAttributes(saveError, "name", "profile-name")}
-            autoComplete="name"
-            id="profile-name"
-            maxLength="80"
-            minLength="2"
-            onChange={(event) => updateField("name", event.target.value)}
-            required
-            value={values.name}
-          />
-          <FieldError error={saveError} field="name" inputId="profile-name" />
-
-          <label htmlFor="profile-goal">Primary goal</label>
-          <select id="profile-goal" onChange={(event) => updateField("primaryGoal", event.target.value)} value={values.primaryGoal}>
-            {goals.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-
-          <label htmlFor="profile-experience">Experience level</label>
-          <select
-            id="profile-experience"
-            onChange={(event) => updateField("experienceLevel", event.target.value)}
-            value={values.experienceLevel}
-          >
-            {experienceLevels.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
-
-          <fieldset aria-describedby="profile-equipment-hint" className="equipment-fieldset">
-            <legend>Equipment preferences</legend>
-            <div className="equipment-options">
-              {equipmentOptions.map(([value, label]) => (
-                <label className="equipment-option" key={value}>
-                  <input
-                    checked={values.equipmentPreferences.includes(value)}
-                    onChange={() => toggleEquipment(value)}
-                    type="checkbox"
-                    value={value}
-                  />
-                  <span>{label}</span>
-                </label>
-              ))}
+      {loadError ? <p className="account-error" role="alert">{loadError}</p> : null}
+      {loadingProfile ? <p className="account-status" role="status">Loading profile…</p> : null}
+      <div className="profile-workspace">
+        <form className="profile-form" onSubmit={handleSubmit} ref={form}>
+          <fieldset className="profile-inputs" disabled={loadingProfile || pending || Boolean(loadError)}>
+          <section className="portal-card profile-section" aria-labelledby="personal-title">
+            <div className="profile-section-heading"><h2 id="personal-title">Personal information</h2><p>Your name and account details.</p></div>
+            <div className="profile-field"><label htmlFor="profile-name">Name</label><input {...fieldErrorAttributes(saveError, "name", "profile-name")} autoComplete="name" id="profile-name" maxLength="80" minLength="2" required onChange={(event) => updateField("name", event.target.value)} value={values.name} /><FieldError error={saveError} field="name" inputId="profile-name" /></div>
+            <div className="profile-field"><span className="profile-field-label">Email address</span><p className="profile-readonly">{user.email}</p><span className="input-hint">Your sign-in email.</span></div>
+          </section>
+          <section className="portal-card profile-section" aria-labelledby="training-preferences-title">
+            <div className="profile-section-heading"><h2 id="training-preferences-title">Training preferences</h2><p>Your goals guide discovery. Every exercise stays available.</p></div>
+            <div className="profile-field-grid">
+              <div className="profile-field"><label htmlFor="profile-goal">Primary goal</label><select id="profile-goal" onChange={(event) => updateField("primaryGoal", event.target.value)} value={values.primaryGoal}>{goals.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
+              <div className="profile-field"><label htmlFor="profile-experience">Experience level</label><select id="profile-experience" onChange={(event) => updateField("experienceLevel", event.target.value)} value={values.experienceLevel}>{experienceLevels.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></div>
             </div>
-            <span className="input-hint" id="profile-equipment-hint">Leave all unchecked if you have no preference.</span>
+            <fieldset aria-describedby="profile-equipment-hint" className="equipment-fieldset">
+              <legend>Equipment preferences</legend><div className="equipment-options">{equipmentOptions.map(([value, label]) => <label className="equipment-option" key={value}><input checked={values.equipmentPreferences.includes(value)} onChange={() => toggleEquipment(value)} type="checkbox" value={value} /><span>{label}</span></label>)}</div>
+              <span className="input-hint" id="profile-equipment-hint">Leave all unchecked if you have no preference.</span>
+            </fieldset>
+          </section>
+          <section className="portal-card profile-section" aria-labelledby="measurements-title">
+            <div className="profile-section-heading"><h2 id="measurements-title">Body measurements <span className="portal-badge">Optional</span></h2><p>Add only the details you want to keep.</p></div>
+            <div className="profile-number-grid">
+              <label htmlFor="profile-age">Age<input {...fieldErrorAttributes(saveError, "age", "profile-age")} id="profile-age" max="100" min="16" onChange={(event) => updateField("age", event.target.value)} type="number" value={values.age} /></label>
+              <label htmlFor="profile-height">Height (cm)<input {...fieldErrorAttributes(saveError, "heightCm", "profile-height")} id="profile-height" max="250" min="80" onChange={(event) => updateField("heightCm", event.target.value)} step="0.1" type="number" value={values.heightCm} /></label>
+              <label htmlFor="profile-weight">Current weight (kg)<input {...fieldErrorAttributes(saveError, "currentWeightKg", "profile-weight")} id="profile-weight" max="350" min="20" onChange={(event) => updateField("currentWeightKg", event.target.value)} step="0.1" type="number" value={values.currentWeightKg} /></label>
+            </div>
+            <FieldError error={saveError} field="age" inputId="profile-age" /><FieldError error={saveError} field="heightCm" inputId="profile-height" /><FieldError error={saveError} field="currentWeightKg" inputId="profile-weight" />
+          </section>
           </fieldset>
-
-          <div className="profile-number-grid">
-            <label htmlFor="profile-age">
-              Age
-              <input
-                {...fieldErrorAttributes(saveError, "age", "profile-age")}
-                id="profile-age"
-                max="100"
-                min="16"
-                onChange={(event) => updateField("age", event.target.value)}
-                type="number"
-                value={values.age}
-              />
-            </label>
-            <label htmlFor="profile-height">
-              Height (cm)
-              <input
-                {...fieldErrorAttributes(saveError, "heightCm", "profile-height")}
-                id="profile-height"
-                max="250"
-                min="80"
-                onChange={(event) => updateField("heightCm", event.target.value)}
-                step="0.1"
-                type="number"
-                value={values.heightCm}
-              />
-            </label>
-            <label htmlFor="profile-weight">
-              Current weight (kg)
-              <input
-                {...fieldErrorAttributes(saveError, "currentWeightKg", "profile-weight")}
-                id="profile-weight"
-                max="350"
-                min="20"
-                onChange={(event) => updateField("currentWeightKg", event.target.value)}
-                step="0.1"
-                type="number"
-                value={values.currentWeightKg}
-              />
-            </label>
+          <div className="profile-save-bar">
+            <div>{saveError ? <p className="account-error" role="alert">{getErrorMessage(saveError)}</p> : saveMessage ? <p className="save-confirmation" role="status">{saveMessage}</p> : <p>Changes apply after saving.</p>}</div>
+            <button className="button button-primary" disabled={loadingProfile || pending || Boolean(loadError)} type="submit">{pending ? "Saving…" : "Save profile"}</button>
           </div>
-          <FieldError error={saveError} field="age" inputId="profile-age" />
-          <FieldError error={saveError} field="heightCm" inputId="profile-height" />
-          <FieldError error={saveError} field="currentWeightKg" inputId="profile-weight" />
-          {saveError ? <p className="account-error" role="alert">{getErrorMessage(saveError)}</p> : null}
-          {saveMessage ? <p aria-live="polite" className="save-confirmation" role="status">{saveMessage}</p> : null}
-          <button className="button button-primary account-submit" disabled={pending || Boolean(loadError)} type="submit">
-            {pending ? "Saving…" : "Save profile"}
-          </button>
         </form>
-      </section>
+        <aside className="portal-card profile-summary">
+          <span aria-hidden="true" className="portal-avatar profile-summary-avatar">{user.name.slice(0, 1).toUpperCase()}</span>
+          <h2>{user.name}</h2><p className="profile-summary-email">{user.email}</p><span className="portal-badge">{user.role === "admin" ? "Administrator" : "Member"}</span>
+          <dl><div><dt>Training goal</dt><dd>{goals.find(([value]) => value === user.primaryGoal)?.[1]}</dd></div><div><dt>Experience</dt><dd>{user.experienceLevel}</dd></div></dl>
+          <Link className="button button-secondary" to="/dashboard">View my overview</Link>
+          <p className="input-hint">Your workout records and preferences belong to your account.</p>
+        </aside>
+      </div>
     </main>
   );
 }

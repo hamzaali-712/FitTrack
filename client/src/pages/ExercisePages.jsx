@@ -108,46 +108,6 @@ function PushUpPreview() {
   );
 }
 
-function ApplicationHeader({ active = "" }) {
-  const { signOut, user } = useAuth();
-  const navigate = useNavigate();
-  const [logoutError, setLogoutError] = useState("");
-
-  async function handleSignOut() {
-    setLogoutError("");
-    try {
-      await signOut();
-      navigate("/login", { replace: true });
-    } catch {
-      setLogoutError("We could not confirm sign out. Please try again.");
-    }
-  }
-
-  return (
-    <header className="application-header">
-      <Link aria-label="FitTrack home" className="wordmark" to="/">
-        <span aria-hidden="true" className="wordmark-mark"><span /><span /><span /></span>
-        <span>FitTrack</span>
-      </Link>
-      <nav aria-label="Account navigation" className="application-nav">
-        <Link aria-current={active === "exercises" ? "page" : undefined} to="/exercises">
-          Exercise library
-        </Link>
-        <Link aria-current={active === "plans" ? "page" : undefined} to="/plans">
-          Plans
-        </Link>
-        <Link aria-current={active === "profile" ? "page" : undefined} to="/profile">
-          Profile
-        </Link>
-        <span className="application-user">{user.name}</span>
-        <button className="button button-secondary" onClick={handleSignOut} type="button">
-          Sign out
-        </button>
-      </nav>
-      {logoutError ? <p className="account-error" role="alert">{logoutError}</p> : null}
-    </header>
-  );
-}
 
 function ExerciseCard({ exercise }) {
   return (
@@ -247,7 +207,6 @@ export function ExerciseLibraryPage() {
 
   return (
     <main className="application-page">
-      <ApplicationHeader active="exercises" />
       <section aria-labelledby="exercise-library-title" className="library-content">
         <p className="eyebrow">Move with context</p>
         <h1 id="exercise-library-title">Exercise library</h1>
@@ -381,7 +340,6 @@ export function ExerciseDetailPage() {
 
   return (
     <main className="application-page">
-      <ApplicationHeader active="exercises" />
       <section aria-labelledby="exercise-detail-title" className="exercise-detail-content">
         <Link className="text-link exercise-back-link" to="/exercises">
           <span aria-hidden="true">←</span> Back to exercise library
