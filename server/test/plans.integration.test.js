@@ -31,7 +31,7 @@ let csrfB;
 before(async () => {
   replicaSet = await MongoMemoryReplSet.create({
     replSet: { count: 1, storageEngine: "wiredTiger" },
-    instanceOpts: [{ storageEngine: "wiredTiger" }],
+    instanceOpts: [{ storageEngine: "wiredTiger", launchTimeout: 60_000 }],
     timeoutMS: 60000,
   });
   await connectDatabase(replicaSet.getUri("fittrack_plans_test"));

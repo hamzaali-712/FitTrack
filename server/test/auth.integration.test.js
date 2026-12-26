@@ -29,6 +29,7 @@ let userCounter = 0;
 
 before(async () => {
   replicaSet = await MongoMemoryReplSet.create({
+    instanceOpts: [{ launchTimeout: 60_000 }],
     replSet: { count: 1, storageEngine: "wiredTiger" },
   });
   await connectDatabase(replicaSet.getUri("fittrack_auth_test"));
