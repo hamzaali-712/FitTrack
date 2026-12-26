@@ -71,12 +71,13 @@ export function validateRegistration(body) {
   if (
     typeof body.password !== "string" ||
     body.password.length < 8 ||
-    body.password.length > 128
+    body.password.length > 128 ||
+    Buffer.byteLength(body.password, "utf8") > 72
   ) {
     errors.push({
       field: "password",
       code: "OUT_OF_RANGE",
-      message: "Password must be between 8 and 128 characters.",
+      message: "Password must have at least 8 characters and at most 72 UTF-8 bytes.",
     });
   }
   throwFieldErrors(errors);
@@ -201,6 +202,7 @@ export function toSafeUser(user) {
     id: user._id.toString(),
     name: user.name,
     email: user.emailNormalized,
+    role: user.role,
     primaryGoal: user.primaryGoal,
     experienceLevel: user.experienceLevel,
     equipmentPreferences: [...user.equipmentPreferences],

@@ -2,9 +2,10 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { AuthSession } from "../models/AuthSession.js";
 import { ApiError } from "../errors/ApiError.js";
 import { enforceCsrfBootstrapRateLimit } from "./rateLimit.js";
+import { ACCESS_TTL_SECONDS, signAccessToken, verifyAccessToken } from "./jwt.js";
 
 export const SESSION_COOKIE = "fittrack.sid";
-export const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export const SESSION_TTL_MS = ACCESS_TTL_SECONDS * 1000;
 const PRE_AUTH_TTL_MS = 10 * 60 * 1000;
 
 function sha256(value) {
@@ -37,18 +38,26 @@ function setSessionCookie(res, token, nodeEnv, maxAge) {
   res.setHeader("Set-Cookie", cookie);
 }
 
-export async function findCurrentSession(req) {
+export async function findCurrentSession(req, config) {
   const token = readCookie(req);
-  if (!token || !/^[A-Za-z0-9_-]{40,}$/.test(token)) return null;
-  return AuthSession.findOne({
+  if (!token || token.length > 2048) return null;
+  let claims;
+  if (token.includes(".")) {
+    try { claims = verifyAccessToken(token, config); } catch { return null; }
+  } else if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return null;
+  const session = await AuthSession.findOne({
     tokenHash: sha256(token),
     revokedAt: null,
     expiresAt: { $gt: new Date() },
   });
+  if (!session) return null;
+  // Opaque cookies are exclusively for pre-auth CSRF bootstrap, never authenticated access.
+  if (claims ? session.userId?.toString() !== claims.sub : session.userId !== null) return null;
+  return session;
 }
 
 export async function createSession({ res, userId = null, config, previousSession = null }) {
-  const token = randomBytes(32).toString("base64url");
+  const token = userId ? signAccessToken(userId, config) : randomBytes(32).toString("base64url");
   const tokenHash = sha256(token);
   const expiresAt = new Date(
     Date.now() + (userId ? SESSION_TTL_MS : PRE_AUTH_TTL_MS),
@@ -76,7 +85,7 @@ export async function createSession({ res, userId = null, config, previousSessio
 }
 
 export async function ensureCsrfSession(req, res, config) {
-  const existing = await findCurrentSession(req);
+  const existing = await findCurrentSession(req, config);
   if (existing) {
     const csrfToken = csrfTokenFor(existing.tokenHash, config.authHmacSecret);
     return { session: existing, csrfToken };

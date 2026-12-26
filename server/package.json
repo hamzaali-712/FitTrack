@@ -9,19 +9,23 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "node --test test/app.test.js test/env.test.js",
+    "test": "node --test test/app.test.js test/env.test.js test/jwt.test.js",
     "test:auth": "node --test test/auth.integration.test.js",
     "test:exercises": "node --test test/exercises.integration.test.js",
     "test:plans": "node --test test/plans.integration.test.js",
     "test:sessions": "node --test test/sessions.integration.test.js",
     "seed:exercises": "node src/scripts/seedExercises.js",
-    "test:db": "node --test test/db.integration.test.js"
+    "test:db": "node --test test/db.integration.test.js",
+    "seed:accounts": "node src/scripts/seedAccounts.js",
+    "test:security": "node --test test/jwt.test.js test/auth.integration.test.js"
   },
   "dependencies": {
     "argon2": "0.45.2",
+    "bcryptjs": "3.0.3",
     "dotenv": "18.0.10",
     "express": "5.3.0",
     "helmet": "8.3.0",
+    "jsonwebtoken": "9.0.3",
     "mongoose": "9.13.4"
   },
   "devDependencies": {

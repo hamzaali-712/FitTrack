@@ -18,6 +18,7 @@ const userSchema = new mongoose.Schema(
       unique: true,
     },
     passwordHash: { type: String, required: true, select: false },
+    role: { type: String, enum: ["user", "admin"], default: "user", required: true },
     primaryGoal: {
       type: String,
       enum: [

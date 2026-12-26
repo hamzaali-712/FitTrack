@@ -9,6 +9,7 @@ import { createProfileRouter } from "./routes/profileRoutes.js";
 import { createPlanRouter } from "./routes/planRoutes.js";
 import { createSessionRouter } from "./routes/sessionRoutes.js";
 import { createAnalyticsRouter } from "./routes/analyticsRoutes.js";
+import { createAdminRouter } from "./routes/adminRoutes.js";
 
 export function createApp({
   isDatabaseReady = () => mongoose.connection.readyState === 1,
@@ -30,6 +31,10 @@ export function createApp({
     next();
   });
   app.use(helmet());
+  app.use("/api/v1", (_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
+    next();
+  });
   app.use(express.json({ limit: "64kb" }));
 
   app.get("/api/v1/health", (_req, res) => {
@@ -56,6 +61,7 @@ export function createApp({
   });
 
   app.use("/api/v1/auth", createAuthRouter(config));
+  app.use("/api/v1/admin", createAdminRouter(config));
   app.use("/api/v1/exercises", createExerciseRouter(config));
   app.use("/api/v1/profile", createProfileRouter(config));
   app.use("/api/v1/plans", createPlanRouter(config));

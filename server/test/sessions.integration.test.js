@@ -1,5 +1,5 @@
+import { createSession } from "../src/auth/session.js";
 import assert from "node:assert/strict";
-import { createHash, randomBytes } from "node:crypto";
 import { after, before, test } from "node:test";
 import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
@@ -58,15 +58,12 @@ before(async () => {
   });
 
   async function cookieFor(user) {
-    const token = randomBytes(32).toString("base64url");
-    const csrfRaw = randomBytes(24).toString("base64url");
-    await AuthSession.create({
-      tokenHash: createHash("sha256").update(token).digest("hex"),
-      userId: user._id,
-      csrfTokenHash: createHash("sha256").update(csrfRaw).digest("hex"),
-      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+    let cookie;
+    const { csrfToken } = await createSession({
+      res: { setHeader: (_name, value) => { cookie = value.split(";")[0]; } },
+      userId: user._id, config,
     });
-    return { cookie: `fittrack.sid=${token}`, csrf: csrfRaw };
+    return { cookie, csrf: csrfToken };
   }
 
   const a = await cookieFor(userA);

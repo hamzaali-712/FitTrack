@@ -1,5 +1,5 @@
+import { createSession } from "../src/auth/session.js";
 import assert from "node:assert/strict";
-import { createHash, randomBytes } from "node:crypto";
 import { after, before, test } from "node:test";
 import mongoose from "mongoose";
 import { MongoMemoryReplSet } from "mongodb-memory-server";
@@ -37,14 +37,10 @@ before(async () => {
     emailNormalized: "catalog-test@example.test",
     passwordHash: "test-only-not-a-real-password-hash",
   });
-  const token = randomBytes(32).toString("base64url");
-  await AuthSession.create({
-    tokenHash: createHash("sha256").update(token).digest("hex"),
-    userId: user._id,
-    csrfTokenHash: createHash("sha256").update(randomBytes(24)).digest("hex"),
-    expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+  await createSession({
+    res: { setHeader: (_name, value) => { cookie = value.split(";")[0]; } },
+    userId: user._id, config,
   });
-  cookie = `fittrack.sid=${token}`;
 
   server = createApp({ config, isDatabaseReady: () => true }).listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));

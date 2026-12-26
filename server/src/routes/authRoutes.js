@@ -1,5 +1,6 @@
 import { Router } from "express";
-import argon2 from "argon2";
+import bcrypt from "bcryptjs";
+import { hashPassword, verifyPassword } from "../auth/password.js";
 import { ApiError } from "../errors/ApiError.js";
 import { User } from "../models/User.js";
 import { createAuthMiddleware } from "../auth/middleware.js";
@@ -37,13 +38,14 @@ export function createAuthRouter(config) {
     });
     const input = validateRegistration(req.body);
 
-    const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id });
+    const passwordHash = await hashPassword(input.password);
     let user;
     try {
       user = await User.create({
         name: input.name,
         emailNormalized: input.emailNormalized,
         passwordHash,
+        role: "user",
       });
     } catch (error) {
       if (error?.code === 11000 && error?.keyPattern?.emailNormalized) {
@@ -62,7 +64,7 @@ export function createAuthRouter(config) {
     res.status(201).json({ data: { authenticated: true, user: toSafeUser(user) } });
   });
 
-  router.post("/login", requireCsrf, async (req, res) => {
+  router.post(["/login", "/admin/login"], requireCsrf, async (req, res) => {
     if (req.authSession?.userId) {
       throw new ApiError(409, "ALREADY_AUTHENTICATED", "You are already signed in.");
     }
@@ -78,15 +80,19 @@ export function createAuthRouter(config) {
 
     const user = await User.findOne({ emailNormalized: input.emailNormalized }).select("+passwordHash");
     if (!user) {
-      await argon2.hash(input.password, { type: argon2.argon2id });
+      await hashPassword(input.password);
       throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
     }
-    const passwordMatches = await argon2.verify(user.passwordHash, input.password);
-    if (!passwordMatches) {
+    const passwordMatches = await verifyPassword(user.passwordHash, input.password);
+    if (!passwordMatches || (req.path === "/admin/login" && user.role !== "admin")) {
       throw new ApiError(401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
     }
 
-    const previousSession = req.authSession ?? (await findCurrentSession(req));
+    if (user.passwordHash.startsWith("$argon2") && !bcrypt.truncates(input.password)) {
+      user.passwordHash = await hashPassword(input.password);
+      await user.save();
+    }
+    const previousSession = req.authSession ?? (await findCurrentSession(req, config));
     await createSession({ res, userId: user._id, config, previousSession });
     res.setHeader("Cache-Control", "no-store");
     res.status(200).json({

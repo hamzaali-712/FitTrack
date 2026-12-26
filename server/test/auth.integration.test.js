@@ -9,6 +9,11 @@ import { AuthSession } from "../src/models/AuthSession.js";
 import { User } from "../src/models/User.js";
 import { enforceAuthRateLimit } from "../src/auth/rateLimit.js";
 import { connectDatabase } from "../src/db/connect.js";
+import bcrypt from "bcryptjs";
+import argon2 from "argon2";
+import { createSession } from "../src/auth/session.js";
+import { signAccessToken, verifyAccessToken } from "../src/auth/jwt.js";
+import { provisionAccounts, seedAccountsInput } from "../src/auth/provisionAccounts.js";
 
 const config = {
   allowedOrigins: ["http://localhost:5173"],
@@ -108,12 +113,119 @@ test("registration rotates the pre-auth session and returns no credential materi
   assert.equal(registered.data.data.user.email, "avery@example.test");
   assert.equal("passwordHash" in registered.data.data.user, false);
   assert.equal("password" in registered.data.data.user, false);
+  assert.equal(registered.data.data.user.role, "user");
+  const stored = await User.findById(registered.data.data.user.id).select("+passwordHash");
+  assert.match(stored.passwordHash, /^\$2[aby]\$12\$/);
+  assert.equal(await bcrypt.compare(credentials.password, stored.passwordHash), true);
+  const claims = verifyAccessToken(registered.cookie.slice("fittrack.sid=".length), config);
+  assert.equal(claims.sub, stored.id);
+  assert.equal(claims.exp - claims.iat, 1800);
+  assert.match(registered.response.headers.get("set-cookie"), /SameSite=Lax/);
+  assert.match(registered.response.headers.get("cache-control"), /no-store/);
 
   const profile = await request("/profile", { cookie: registered.cookie });
   assert.equal(profile.response.status, 200);
   assert.equal(profile.data.data.name, credentials.name);
   const oldSession = await request("/profile", { cookie: preAuth.cookie });
   assert.equal(oldSession.response.status, 401);
+});
+
+test("RBAC denies anonymous/users, rejects injected roles, and uses current database roles", async () => {
+  assert.equal((await request("/admin/overview")).response.status, 401);
+  const account = await registerAccount();
+  assert.equal((await request("/admin/overview", { cookie: account.cookie })).response.status, 403);
+  const pre = await bootstrap();
+  const escalation = await request("/auth/register", {
+    method: "POST", ...pre,
+    body: { name: "Injected Admin", email: "injected@example.test", password: "LongEnoughPassword!", role: "admin" },
+  });
+  assert.equal(escalation.response.status, 422);
+  assert.equal(await User.countDocuments({ emailNormalized: "injected@example.test" }), 0);
+  const user = await User.findByIdAndUpdate(account.user.id, { role: "admin" }, { returnDocument: "after" });
+  const overview = await request("/admin/overview", { cookie: account.cookie });
+  assert.equal(overview.response.status, 200);
+  assert.deepEqual(Object.keys(overview.data.data).sort(), ["exercises", "plans", "sessions", "users"]);
+  await User.updateOne({ _id: user._id }, { role: "user" });
+  assert.equal((await request("/admin/overview", { cookie: account.cookie })).response.status, 403);
+  await User.deleteOne({ _id: user._id });
+  assert.equal((await request("/profile", { cookie: account.cookie })).response.status, 401);
+});
+
+test("admin login verifies password and role without creating a session for denied users", async () => {
+  const account = await registerAccount();
+  const pre = await bootstrap();
+  const login = () => request("/auth/admin/login", { method: "POST", ...pre,
+    body: { email: account.credentials.email, password: account.credentials.password } });
+  const denied = await login();
+  assert.equal(denied.response.status, 401);
+  assert.equal(denied.cookie, pre.cookie);
+  await User.updateOne({ _id: account.user.id }, { role: "admin" });
+  const accepted = await login();
+  assert.equal(accepted.response.status, 200);
+  assert.equal(accepted.data.data.user.role, "admin");
+  assert.equal((await request("/admin/overview", { cookie: accepted.cookie })).response.status, 200);
+});
+
+test("existing Argon2 accounts migrate to bcrypt without changing password or profile", async () => {
+  const password = "ExistingAccountPassword!";
+  const legacy = await User.create({ name: "Existing Member", emailNormalized: "legacy@example.test",
+    passwordHash: await argon2.hash(password) });
+  const pre = await bootstrap();
+  const login = await request("/auth/login", { method: "POST", ...pre,
+    body: { email: legacy.emailNormalized, password } });
+  assert.equal(login.response.status, 200);
+  assert.equal(login.data.data.user.role, "user");
+  const migrated = await User.findById(legacy.id).select("+passwordHash");
+  assert.match(migrated.passwordHash, /^\$2[aby]\$12\$/);
+  assert.equal(await bcrypt.compare(password, migrated.passwordHash), true);
+  assert.equal(migrated.name, legacy.name);
+});
+
+test("bcrypt rejects oversized Unicode input rather than silently truncating", async () => {
+  const pre = await bootstrap();
+  const response = await request("/auth/register", { method: "POST", ...pre,
+    body: { name: "Unicode User", email: "unicode@example.test", password: "🔐".repeat(19) } });
+  assert.equal(response.response.status, 422);
+  const account = await registerAccount();
+  const login = await request("/auth/login", { method: "POST", ...pre,
+    body: { email: account.credentials.email, password: account.credentials.password + "x".repeat(72) } });
+  assert.equal(login.response.status, 401);
+});
+
+test("only verified, registered JWT sessions authenticate, with secure production cookies", async () => {
+  const account = await registerAccount();
+  const unregistered = signAccessToken(account.user.id, config);
+  assert.equal((await request("/profile", { cookie: `fittrack.sid=${unregistered}` })).response.status, 401);
+  const opaque = "a".repeat(43);
+  await AuthSession.create({ tokenHash: createHash("sha256").update(opaque).digest("hex"),
+    userId: account.user.id, csrfTokenHash: "0".repeat(64), expiresAt: new Date(Date.now() + 60000) });
+  assert.equal((await request("/profile", { cookie: `fittrack.sid=${opaque}` })).response.status, 401);
+  const original = account.cookie.slice("fittrack.sid=".length);
+  const parts = original.split(".");
+  parts[1] = Buffer.from(JSON.stringify({ sub: account.user.id, role: "admin" })).toString("base64url");
+  assert.equal((await request("/profile", { cookie: `fittrack.sid=${parts.join(".")}` })).response.status, 401);
+  let cookie;
+  await createSession({ userId: account.user.id, config: { ...config, nodeEnv: "production" },
+    res: { setHeader: (_key, value) => { cookie = value; } } });
+  assert.match(cookie, /; Secure/);
+  assert.match(cookie, /HttpOnly/);
+});
+
+test("account provisioning is opt-in, idempotent, and never promotes or resets existing accounts", async () => {
+  assert.throws(() => seedAccountsInput({ nodeEnv: "production", mongoUri: "mongodb://127.0.0.1:27017/demo" }, {}, true));
+  assert.throws(() => seedAccountsInput({ nodeEnv: "development", mongoUri: "mongodb+srv://cloud.example/demo" }, {}, true));
+  assert.throws(() => seedAccountsInput(config, {}, false));
+  const accounts = seedAccountsInput({ nodeEnv: "test", mongoUri: "mongodb://127.0.0.1:27017/demo" }, {}, true);
+  const first = await provisionAccounts(accounts);
+  assert.ok(first.every((item) => item.created));
+  const admin = await User.findOne({ emailNormalized: accounts[0].emailNormalized }).select("+passwordHash");
+  assert.equal(admin.role, "admin");
+  assert.equal(await bcrypt.compare(accounts[0].password, admin.passwordHash), true);
+  await User.updateOne({ _id: admin._id }, { role: "user" });
+  assert.ok((await provisionAccounts(accounts)).every((item) => !item.created));
+  const unchanged = await User.findById(admin.id).select("+passwordHash");
+  assert.equal(unchanged.role, "user");
+  assert.equal(unchanged.passwordHash, admin.passwordHash);
 });
 
 test("login errors are generic, duplicate email is normalized, and login rotates session", async () => {

@@ -28,7 +28,10 @@
     "generate:exercise-svg": "node scripts/generate-exercise-svg-studies.mjs",
     "test:exercise-svg": "node --test scripts/exercise-svg-studies.test.mjs",
     "test:3d-asset": "node --test scripts/3d-asset.test.mjs",
-    "start": "npm run start --workspace server"
+    "start": "npm run start --workspace server",
+    "seed:accounts": "npm run seed:accounts --workspace server --",
+    "test:security": "npm run test:security --workspace server",
+    "test:all": "node --test server/test/*.test.js scripts/*.test.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.64.0",
